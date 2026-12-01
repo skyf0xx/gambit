@@ -1,4 +1,4 @@
-import { generateText, streamText, stepCountIs, type ModelMessage, type StopCondition, type ToolSet } from 'ai';
+import { generateText, streamText, isStepCount, type LanguageModelUsage, type ModelMessage, type StopCondition, type SystemModelMessage, type ToolSet } from 'ai';
 import { anthropic } from '@ai-sdk/anthropic';
 import { googleWebSearchTool } from './websearch';
 import { summarizeChange, dueNow, routedText, methodText, isStub, type FlowSession, type RoutedUpdate } from '@gambit/core';
@@ -34,10 +34,10 @@ const uid = () => Math.random().toString(36).slice(2, 10);
 
 /** One more call, forced to the reply tool, for a turn that ended without
  * a valid reply. Two tries, so a reply that runs long gets one rewrite. */
-async function condenseToReply(model: Parameters<typeof streamText>[0]['model'], messages: ModelMessage[], reply: ToolSet[string], signal: AbortSignal, onUsage: (u: { inputTokens?: number; cachedInputTokens?: number; outputTokens?: number }) => void): Promise<Reply | undefined> {
+async function condenseToReply(model: Parameters<typeof streamText>[0]['model'], instructions: SystemModelMessage[], messages: ModelMessage[], reply: ToolSet[string], signal: AbortSignal, onUsage: (u: LanguageModelUsage) => void): Promise<Reply | undefined> {
   const ask: ModelMessage = { role: 'user', content: 'Condense what you just wrote into your reply call: one short point, one ask or next move, under 80 words in all.' };
   for (let i = 0; i < 2; i++) {
-    const r = await generateText({ model, messages: [...messages, ask], tools: { reply: { ...reply, execute: undefined } }, toolChoice: { type: 'tool', toolName: 'reply' }, abortSignal: signal, maxRetries: 1 });
+    const r = await generateText({ model, instructions, messages: [...messages, ask], tools: { reply: { ...reply, execute: undefined } }, toolChoice: { type: 'tool', toolName: 'reply' }, abortSignal: signal, maxRetries: 1 });
     onUsage(r.usage);
     const parsed = replySchema.safeParse(r.toolCalls[0]?.input);
     if (parsed.success) return parsed.data;
@@ -189,7 +189,9 @@ export async function runTurn(opts: {
     trimmed ? 'Earlier conversation was trimmed; the goal state above is the durable record.' : '',
   ].filter(Boolean).join('\n');
 
-  const system: ModelMessage[] = [
+  // System text goes in as instructions: AI SDK 7 refuses system messages
+  // inside messages. Each keeps its own Anthropic cache breakpoint.
+  const system: SystemModelMessage[] = [
     { role: 'system', content: stable, providerOptions: CACHE },
     ...(skillBlock ? [{ role: 'system' as const, content: skillBlock, providerOptions: CACHE }] : []),
     { role: 'system', content: state },
@@ -223,14 +225,15 @@ export async function runTurn(opts: {
     try {
       const result = streamText({
         model: m,
-        messages: [...system, ...history, userMsg],
+        instructions: system,
+        messages: [...history, userMsg],
         tools: tools as ToolSet,
         // The reply call is the turn's last word: stop as soon as one lands.
-        stopWhen: [stepCountIs(12), replied],
+        stopWhen: [isStepCount(12), replied],
         abortSignal: signal,
         maxRetries: 1,
       });
-      for await (const part of result.fullStream) {
+      for await (const part of result.stream) {
         if (part.type === 'start-step' && out) out += '\n\n';
         else if (part.type === 'text-delta') { out += part.text; onEvent({ type: 'text', text: out }); }
         else if (part.type === 'tool-call' && part.toolName === 'reply') {
@@ -251,9 +254,11 @@ export async function runTurn(opts: {
         }
       }
       if (!raw) {
-        newMessages = compactToolResults((await result.response).messages);
-        const u = await result.totalUsage;
-        usage = { input: u.inputTokens ?? 0, cached: u.cachedInputTokens ?? 0, output: u.outputTokens ?? 0 };
+        // Every step's messages; result.response holds only the last step's.
+        newMessages = compactToolResults(await result.responseMessages);
+        // usage totals every step of the turn.
+        const u = await result.usage;
+        usage = { input: u.inputTokens ?? 0, cached: u.inputTokenDetails?.cacheReadTokens ?? 0, output: u.outputTokens ?? 0 };
       }
     } catch (e) {
       raw = e;
@@ -270,8 +275,8 @@ export async function runTurn(opts: {
   // as the answer: one forced reply call condenses it, and the text stays
   // under the reply as reasoning.
   if (!error && !reply && out.trim() && !signal.aborted) {
-    reply = await condenseToReply(model, [...system, ...history, userMsg, ...newMessages], tools.reply, signal, (u) => {
-      usage = { input: usage.input + (u.inputTokens ?? 0), cached: usage.cached + (u.cachedInputTokens ?? 0), output: usage.output + (u.outputTokens ?? 0) };
+    reply = await condenseToReply(model, system, [...history, userMsg, ...newMessages], tools.reply, signal, (u) => {
+      usage = { input: usage.input + (u.inputTokens ?? 0), cached: usage.cached + (u.inputTokenDetails?.cacheReadTokens ?? 0), output: usage.output + (u.outputTokens ?? 0) };
     }).catch(() => undefined);
     if (reply) onEvent({ type: 'reply', reply });
   }

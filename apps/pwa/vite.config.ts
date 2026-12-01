@@ -7,8 +7,8 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { LANDING_LOCALES } from './scripts/landing-i18n.mjs';
 
-const root = resolve(__dirname, '../..');
-const appPkg = JSON.parse(readFileSync(resolve(__dirname, 'package.json'), 'utf8'));
+const root = resolve(import.meta.dirname, '../..');
+const appPkg = JSON.parse(readFileSync(resolve(import.meta.dirname, 'package.json'), 'utf8'));
 
 // Origins the built app may talk to. Add self-hosted proxy origins at build
 // time: VITE_EXTRA_CONNECT_SRC="https://proxy.example.com https://x.example"
@@ -61,7 +61,7 @@ function cspPlugin(): Plugin {
         this.emitFile({
           type: 'asset',
           fileName: `licenses/BMAD/${f}`,
-          source: readFileSync(resolve(__dirname, 'vendor/BMAD', f), 'utf8'),
+          source: readFileSync(resolve(import.meta.dirname, 'vendor/BMAD', f), 'utf8'),
         });
       }
     },
@@ -131,7 +131,7 @@ export default defineConfig({
   // font would be blocked at runtime. 8KB default -> 0 disables inlining.
   build: {
     assetsInlineLimit: 0,
-    rollupOptions: { input: { landing: resolve(__dirname, 'index.html'), app: resolve(__dirname, 'app.html'), ...Object.fromEntries(LANDING_LOCALES.map((l) => [`landing-${l}`, resolve(__dirname, l, 'index.html')])) } },
+    rolldownOptions: { input: { landing: resolve(import.meta.dirname, 'index.html'), app: resolve(import.meta.dirname, 'app.html'), ...Object.fromEntries(LANDING_LOCALES.map((l) => [`landing-${l}`, resolve(import.meta.dirname, l, 'index.html')])) } },
   },
   server: { fs: { allow: [root] } },
   test: { environment: 'node', include: ['test/**/*.test.{ts,tsx}'], setupFiles: ['test/setup.ts'] },

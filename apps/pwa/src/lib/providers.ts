@@ -1,5 +1,5 @@
 import { createAnthropic } from '@ai-sdk/anthropic';
-import { createGoogleGenerativeAI } from '@ai-sdk/google';
+import { createGoogle } from '@ai-sdk/google';
 import { createOpenAICompatible } from '@ai-sdk/openai-compatible';
 import type { LanguageModel } from 'ai';
 import { getSetting, setSetting } from './db';
@@ -113,7 +113,7 @@ export function makeModel(s: ProviderSettings, apiKey: string): LanguageModel {
   const base = s.baseURL || PROVIDERS[s.kind].baseURL;
   if (base && !originAllowed(base)) throw new Error(t('settings.errCsp', { origin: new URL(base).origin }));
   if (s.kind === 'google') {
-    return createGoogleGenerativeAI({ apiKey, baseURL: s.baseURL || undefined })(s.model);
+    return createGoogle({ apiKey, baseURL: s.baseURL || undefined })(s.model);
   }
   if (s.kind === 'anthropic') {
     return createAnthropic({

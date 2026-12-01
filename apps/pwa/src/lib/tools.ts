@@ -129,7 +129,7 @@ export function makeTools(ctx: ToolContext) {
       inputSchema: z.object({
         key: z.enum(WRITABLE_KEYS as [string, ...string[]]),
         // Array items need a concrete type: Gemini rejects an array schema without `items`.
-        value: z.union([z.string(), z.number(), z.boolean(), z.null(), z.array(z.union([z.string(), z.record(z.any())])), z.record(z.any())]).describe('The complete new value for the key, matching the section shapes in the system prompt.'),
+        value: z.union([z.string(), z.number(), z.boolean(), z.null(), z.array(z.union([z.string(), z.looseObject({})])), z.looseObject({})]).describe('The complete new value for the key, matching the section shapes in the system prompt.'),
       }),
       execute: async ({ key, value }) => (await gate(ctx.session, key, 'write_section')) ?? result(await applyOp(ctx.goalId, (g) => writeSection(g, key, value, new Date().toISOString(), today()) as never)),
     }),

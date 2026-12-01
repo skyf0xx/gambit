@@ -4,8 +4,8 @@ import { replySchema } from '../src/lib/tools';
 import { ReplyView, Reasoning } from '../src/components/Reply';
 import { PREAMBLE } from '../src/lib/skills';
 import { replied } from '../src/lib/agent';
-import { streamText, stepCountIs, tool } from 'ai';
-import { MockLanguageModelV2, simulateReadableStream } from 'ai/test';
+import { streamText, isStepCount, tool } from 'ai';
+import { MockLanguageModelV4, simulateReadableStream } from 'ai/test';
 
 const reply = { say: 'Your plan leans on one vendor.', bottomLine: 'Should I add a backup vendor line?', kind: 'confirm' as const, options: ['Yes', 'Not quite'] };
 
@@ -48,19 +48,19 @@ describe('reply', () => {
   it('lets the model retry an invalid reply, then stops on the valid one', async () => {
     const step = (input: object, id: string) => [
       { type: 'tool-call', toolCallId: id, toolName: 'reply', input: JSON.stringify(input) },
-      { type: 'finish', finishReason: 'tool-calls', usage: { inputTokens: 1, outputTokens: 1, totalTokens: 2 } },
+      { type: 'finish', finishReason: { unified: 'tool-calls', raw: undefined }, usage: { inputTokens: { total: 1, noCache: 1, cacheRead: undefined, cacheWrite: undefined }, outputTokens: { total: 1, text: 1, reasoning: undefined } } },
     ];
     let calls = 0;
-    const model = new MockLanguageModelV2({
+    const model = new MockLanguageModelV4({
       doStream: async () => {
         calls++;
         const bottomLine = calls === 1 ? 'x'.repeat(200) : 'short';
         return { stream: simulateReadableStream({ chunks: step({ say: 'hi', bottomLine, kind: 'fyi' }, `c${calls}`) as never }) };
       },
     });
-    const r = streamText({ model, prompt: 'x', tools: { reply: tool({ inputSchema: replySchema, execute: async () => ({ ok: true }) }) }, stopWhen: [stepCountIs(12), replied] });
+    const r = streamText({ model, prompt: 'x', tools: { reply: tool({ inputSchema: replySchema, execute: async () => ({ ok: true }) }) }, stopWhen: [isStepCount(12), replied] });
     const seen: string[] = [];
-    for await (const p of r.fullStream) if (p.type === 'tool-call') seen.push(`${p.toolCallId}:${p.invalid ? 'invalid' : 'ok'}`);
+    for await (const p of r.stream) if (p.type === 'tool-call') seen.push(`${p.toolCallId}:${p.invalid ? 'invalid' : 'ok'}`);
     expect(seen).toEqual(['c1:invalid', 'c2:ok']);
     expect(calls).toBe(2);
   });
