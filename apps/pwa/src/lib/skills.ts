@@ -86,9 +86,23 @@ export function skillFile(store: SkillStore, skill: string, path: string): strin
 
 // ---- Elicitation method catalog (ported BMAD data; owns no schema key) ----
 
-export interface Method { num: number; category: string; name: string; description: string; pattern: string }
+/** What a push does to the draft (BMAD v7's directions), in menu order. */
+export const DIRECTIONS = {
+  wrong: 'Find what is wrong',
+  missing: 'Find what is missing',
+  premise: 'Challenge the premise',
+  simplify: 'Simplify or re-pitch',
+  future: 'Stress against the future',
+  'other-side': 'Argue the other side',
+} as const;
+export type Direction = keyof typeof DIRECTIONS;
 
-function parseCsvLine(line: string): string[] {
+/** `form` is the shape a method's output takes; `tier` core is the
+ * recommended index, more is kept so a method asked for by name resolves;
+ * `aliases` are earlier names a request may still use. */
+export interface Method { num: number; direction: Direction; name: string; description: string; form: string; tier: 'core' | 'more'; aliases: string[] }
+
+export function parseCsvLine(line: string): string[] {
   const out: string[] = [];
   let cur = '';
   let q = false;
@@ -104,46 +118,66 @@ function parseCsvLine(line: string): string[] {
 }
 
 export function parseMethods(csv: string): Method[] {
-  return csv.trim().split('\n').slice(1).filter(Boolean).map((l) => {
-    const [num, category, name, description, pattern] = parseCsvLine(l);
-    return { num: Number(num), category, name, description, pattern };
+  return csv.trim().split(/\r?\n/).slice(1).filter(Boolean).map((l) => {
+    const [num, direction, name, description, form, tier, aliases = ''] = parseCsvLine(l);
+    if (!(direction in DIRECTIONS)) throw new Error(`${name}: direction "${direction}" is not one of ${Object.keys(DIRECTIONS).join('/')}`);
+    return {
+      num: Number(num), direction: direction as Direction, name, description, form,
+      tier: tier === 'more' ? 'more' : 'core',
+      aliases: aliases.split(';').map((a) => a.trim()).filter(Boolean),
+    };
   });
 }
 
 export const methods = parseMethods(methodsCsv);
 
-export function elicitationMethods(args: { command: string; categories?: string[]; names?: string[]; n?: number; exclude?: string[]; all?: boolean }) {
-  const short = (m: Method) => `${m.num}. ${m.name} — ${m.description}`;
+/** A method by number, name or one of its aliases, case-insensitive. */
+export function findMethod(key: string, from: Method[] = methods): Method | undefined {
+  const k = key.trim().toLowerCase();
+  return from.find((m) => String(m.num) === k || m.name.toLowerCase() === k || m.aliases.some((a) => a.toLowerCase() === k));
+}
+
+/** Draw n with as many directions as possible: one per direction, round-robin. */
+function spreadSample<T>(pool: T[], n: number, key: (x: T) => string): T[] {
+  const shuffle = <U>(a: U[]) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const by = new Map<string, T[]>();
+  for (const x of pool) by.set(key(x), [...(by.get(key(x)) ?? []), x]);
+  let buckets = shuffle([...by.values()].map(shuffle));
+  const out: T[] = [];
+  while (buckets.length && out.length < n) {
+    for (const b of buckets) { if (out.length >= n) break; out.push(b.pop()!); }
+    buckets = buckets.filter((b) => b.length);
+  }
+  return out;
+}
+
+export function elicitationMethods(args: { command: string; directions?: string[]; tier?: string; names?: string[]; n?: number; exclude?: string[]; all?: boolean }) {
+  const short = (m: Method) => `${m.num}. ${m.name} [${m.direction}${m.tier === 'more' ? ', more' : ''}] — ${m.description}`;
+  const narrow = (from: Method[]) => from
+    .filter((m) => !args.directions?.length || args.directions.includes(m.direction))
+    .filter((m) => !args.tier || m.tier === args.tier);
   switch (args.command) {
-    case 'categories': {
-      const counts: Record<string, number> = {};
-      for (const m of methods) counts[m.category] = (counts[m.category] ?? 0) + 1;
-      return counts;
-    }
-    case 'list': {
-      const cats = args.all ? null : new Set(args.categories ?? []);
-      return methods.filter((m) => !cats || cats.has(m.category)).map(short);
-    }
+    case 'directions':
+      return Object.entries(DIRECTIONS).map(([direction, label]) => ({
+        direction, label,
+        core: methods.filter((m) => m.direction === direction && m.tier === 'core').length,
+        more: methods.filter((m) => m.direction === direction && m.tier === 'more').length,
+      }));
+    case 'list':
+      if (!args.all && !args.directions?.length && !args.tier) return { error: 'list needs directions, a tier, or all: true' };
+      return (args.all ? methods : narrow(methods)).map(short);
     case 'show': {
-      const want = new Set((args.names ?? []).map((s) => s.toLowerCase()));
-      return methods.filter((m) => want.has(m.name.toLowerCase()) || want.has(String(m.num))).map((m) => ({ ...m }));
+      const found = (args.names ?? []).map((n) => findMethod(n) ?? n);
+      const missing = found.filter((f): f is string => typeof f === 'string');
+      const rows = found.filter((f): f is Method => typeof f !== 'string').map((m) => ({ ...m, directionLabel: DIRECTIONS[m.direction] }));
+      return missing.length ? { methods: rows, notFound: missing } : rows;
     }
     case 'random': {
-      const ex = new Set((args.exclude ?? []).map((s) => s.toLowerCase()));
-      const pool = methods.filter((m) => !ex.has(m.name.toLowerCase()) && !ex.has(String(m.num)));
-      const byCat = new Map<string, Method[]>();
-      for (const m of pool) byCat.set(m.category, [...(byCat.get(m.category) ?? []), m]);
-      const picks: Method[] = [];
-      const cats = [...byCat.keys()].sort(() => Math.random() - 0.5);
-      for (let i = 0; picks.length < (args.n ?? 5) && cats.length && i < 50; i++) {
-        const list = byCat.get(cats[i % cats.length])!;
-        const m = list.splice(Math.floor(Math.random() * list.length), 1)[0];
-        if (m) picks.push(m);
-      }
-      return picks.map(short);
+      const skip = new Set((args.exclude ?? []).map((e) => findMethod(e)?.num));
+      return spreadSample(narrow(methods).filter((m) => !skip.has(m.num)), args.n ?? 5, (m) => m.direction).map(short);
     }
     default:
-      return { error: 'command must be categories, list, show or random' };
+      return { error: 'command must be directions, list, show or random' };
   }
 }
 

@@ -85,8 +85,26 @@ describe('skills and preamble', () => {
     expect(routed).toContain('Routed updates the user confirmed: plan — venue moved; capacity — less time. Load each in turn and write it now');
   });
   it('parses the elicitation catalog', () => {
-    expect(methods.length).toBeGreaterThan(60);
-    expect(elicitationMethods({ command: 'random', n: 5 })).toHaveLength(5);
+    expect(methods.length).toBeGreaterThan(40);
+    expect(new Set(methods.map((m) => m.direction)).size).toBe(6);
+    for (const m of methods) expect(m.form, m.name).not.toBe('');
+  });
+  it('serves the catalog by direction, tier, name and alias', () => {
+    const dirs = elicitationMethods({ command: 'directions' }) as { direction: string; core: number }[];
+    expect(dirs.map((d) => d.direction)).toEqual(['wrong', 'missing', 'premise', 'simplify', 'future', 'other-side']);
+    expect(elicitationMethods({ command: 'list' })).toHaveProperty('error');
+    const core = elicitationMethods({ command: 'list', tier: 'core', directions: ['future'] }) as string[];
+    expect(core.length).toBeGreaterThan(0);
+    expect(core.every((l) => l.includes('[future]'))).toBe(true);
+    expect(elicitationMethods({ command: 'show', names: ['red team vs blue team'] })).toMatchObject([{ name: 'Red Team', direction: 'other-side' }]);
+    expect(elicitationMethods({ command: 'show', names: ['Red Team', 'nope'] })).toMatchObject({ notFound: ['nope'] });
+  });
+  it('draws methods spread across directions', () => {
+    const picks = elicitationMethods({ command: 'random', n: 6, tier: 'core' }) as string[];
+    expect(picks).toHaveLength(6);
+    expect(new Set(picks.map((p) => p.match(/\[([a-z-]+)/)![1])).size).toBe(6);
+    const left = elicitationMethods({ command: 'random', n: 50, exclude: ['Red Team', '25'] }) as string[];
+    expect(left.some((l) => l.includes('Red Team'))).toBe(false);
   });
 });
 

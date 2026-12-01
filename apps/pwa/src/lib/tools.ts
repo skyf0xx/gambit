@@ -4,7 +4,7 @@ import { writeSection, appendLog, setStatus, remember, forget, canLoad, canWrite
 import { applyOp, readRecord } from './goals';
 import { db } from './db';
 import { today } from './dates';
-import { getSkillStore, skillText, skillFile, skillFlows, skillShapes, flowOf, elicitationMethods } from './skills';
+import { getSkillStore, skillText, skillFile, skillFlows, skillShapes, flowOf, elicitationMethods, DIRECTIONS, type Direction } from './skills';
 import { t } from './i18n';
 
 export interface ToolContext {
@@ -189,12 +189,13 @@ export function makeTools(ctx: ToolContext) {
     elicitation_methods: tool({
       description: 'Serve the elicitation method catalog used by the elicit skill.',
       inputSchema: z.object({
-        command: z.enum(['categories', 'list', 'show', 'random']),
-        categories: z.array(z.string()).optional(),
-        names: z.array(z.string()).optional(),
-        n: z.number().optional(),
-        exclude: z.array(z.string()).optional(),
-        all: z.boolean().optional(),
+        command: z.enum(['directions', 'list', 'show', 'random']),
+        directions: z.array(z.enum(Object.keys(DIRECTIONS) as [Direction, ...Direction[]])).optional().describe('Narrow list or random to these directions.'),
+        tier: z.enum(['core', 'more']).optional().describe('core is the recommended index; more holds the rest.'),
+        names: z.array(z.string()).optional().describe('For show: method names, aliases or numbers.'),
+        n: z.number().int().min(1).max(10).optional(),
+        exclude: z.array(z.string()).optional().describe('For random: names or numbers already offered.'),
+        all: z.boolean().optional().describe('For list: the whole catalog, only when the user asks to see everything.'),
       }),
       execute: async (args) => elicitationMethods(args),
     }),
