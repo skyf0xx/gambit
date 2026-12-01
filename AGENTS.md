@@ -131,9 +131,23 @@ needs them.
 Pack skills own no key. Each writes into keys the core already has
 (`decisions`, `intel`, `experiments`, `courses`, `stakeholders`,
 `riskNotes`, `log`), keeping the other entries; `riskNotes` takes
-`source: backfire` beside `threat` and `premortem`. A new
-pack needs its name in `DOMAINS` (`packages/core/src/schema.mjs`) and a
-line in `intake`'s step 5 saying which goals carry it.
+`source: backfire` beside `threat` and `premortem`.
+
+A pack is its folder, and nothing else lists it. `PACK.md`'s frontmatter
+carries its `description` (what the index shows of an unmarked pack) and
+`carries` (the test for which goals carry it); the app reads both from the
+bundled folders (`packs`, `apps/pwa/src/lib/skills.ts`) and fills
+`intake`'s `{{packs}}` with each pack's test, so `intake` tags a goal from
+the packs that exist. Core holds no list: `domains` and a skill's `pack`
+need only a well-formed name (`PACK_NAME`), and the app refuses a `domains`
+write naming a pack it doesn't bundle (`unknownPacks`, `tools.ts`).
+`apps/pwa/test/packs.test.ts` holds every pack, present and future, to one
+contract: a `PACK.md` with both fields; each skill with valid flow fields,
+`requires: goal`, a `next`, Voice and Execution Sequence sections, a
+`## Source` section or reference files it reads, every reference file it
+names present and every one present read, and its own text within 8,000
+characters, its depth in reference files. Adding a pack is adding its
+folder; the contract test is the bar it has to meet.
 
 `intake`, `elicit` and `brainstorm` (`apps/pwa/skills/`) are PWA-native:
 `intake` runs first-contact goal setup in place of a CLI's file-creation
@@ -252,7 +266,7 @@ Each skill declares its place in the flow in its `SKILL.md` frontmatter:
   (`elicit`, `brainstorm`)
 - `phase` — its place in the method (`define`, `understand`, `direct`,
   `develop`, `plan`, `stress`, `run`), or `any` for a skill outside it
-- `pack` — a domain pack skill's pack (`DOMAINS`); it needs `requires: goal`
+- `pack` — a domain pack skill's pack (its folder under `domain-skills/`); it needs `requires: goal`
 
 The gates:
 
@@ -631,6 +645,13 @@ every goal write — same treatment, read them rather than duplicating them.
 - Root scripts: `npm run dev`, `build`, `preview`, `test`, `typecheck`,
   `check`. `npm run check` is what CI runs — it must pass after touching
   anything in `packages/core` or `apps/pwa`.
+- The routing check (`apps/pwa/eval/routing.eval.ts`) sends real goal
+  openings to a real model with the app's system prompt and checks which
+  skill loads first. It calls a paid API, so it isn't in `check`: run
+  `GAMBIT_EVAL_KEY=… npm run routing -w @gambit/pwa` (`GAMBIT_EVAL_PROVIDER`
+  google, anthropic, openai or custom; `GAMBIT_EVAL_MODEL`,
+  `GAMBIT_EVAL_BASE_URL`) after changing a skill's description, the
+  preamble or the index, and add a pack's openings when adding a pack.
 - Schema changes happen once, in `packages/core/src/schema.mjs` — every
   reader (the store, the dashboard, the agent tools) validates through it.
   Changing a field's shape or constraints happens there, not independently

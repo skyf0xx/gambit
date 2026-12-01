@@ -219,7 +219,46 @@ Done:
   cadence, ticked per occurrence with a streak, so a habit, a training
   block or a practice loop is one task, not a pile of copies.
 
-Next: a health and performance pack, now that the plan can hold a routine.
+- A pack is a drop-in folder, held to a contract test, with a routing
+  check against a real model (below).
+
+Next: a health and performance pack, built on the drop-in path now that
+the plan can hold a routine.
+
+## A pack as a drop-in folder
+
+The guiding star is a great strategizing tool that stays simple to extend
+to new domains, not a smaller prompt. So the loading design stays as it
+is: core skills always listed in full, since picking the right core move
+is the product; a pack the goal isn't marked with is one line; a marked
+pack lists its skills in full, which is when good descriptions help the
+model pick well.
+
+A pack is its folder, and nothing else lists it:
+
+1. `PACK.md` is the single source. Its frontmatter carries the pack's
+   `description` and `carries`, the test for which goals carry it.
+2. The pack list comes from the bundled `domain-skills/` folders. Core
+   checks only that a pack name is well formed; the app refuses a
+   `domains` write naming a pack it doesn't bundle.
+3. `intake` tags a goal from each pack's own `carries` test, filled into
+   its text from the bundled packs.
+4. A pack contract test (`apps/pwa/test/packs.test.ts`) runs on every
+   pack, present and future: a `PACK.md` with both fields; each skill with
+   its flow fields, `requires: goal`, a next step, Voice and Execution
+   Sequence sections, a `## Source` section or reference files it reads,
+   every reference file it names present and every one present read, and
+   its own text within 8,000 characters, its depth in reference files.
+
+Adding a domain is writing a folder of good skills; the contract test
+holds it to the bar the existing packs meet.
+
+The routing check (`apps/pwa/eval/routing.eval.ts`, `npm run routing -w
+@gambit/pwa` with `GAMBIT_EVAL_KEY` set) sends a dozen goal openings to a
+real model with Gambit's own system prompt and records which skill it
+loads first. It calls a paid API, so it runs before a release rather than
+on every change. A new pack adds its openings to it: it guards the risk
+that grows with every pack, the advisor reaching for the wrong skill.
 
 ## Sequencing
 

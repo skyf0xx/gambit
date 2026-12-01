@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "landing": "node scripts/landing-i18n.mjs"
+    "landing": "node scripts/landing-i18n.mjs",
+    "routing": "vitest run --config eval/vitest.config.ts"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.113",
