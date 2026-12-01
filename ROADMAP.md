@@ -6,6 +6,10 @@ served adequately, neither expertly. Domain packs add depth — curated,
 attributed bodies of expert knowledge, loaded only when the active goal's
 shape calls for them — without diluting the core.
 
+How a pack is built and checked (its folder, `PACK.md`, the contract
+test, the routing check) is in AGENTS.md. This file is what to build next
+and the bar it has to meet.
+
 ## Inclusion bar
 
 Three tests, in order. Failing any one is disqualifying. The bar exists to
@@ -52,31 +56,6 @@ drawn from a whole field of practice (activism) carries the practice
 itself in reference files instead: the bar is that an expert would
 recognise every step, not that each one is footnoted.
 
-## Storage and loading
-
-Domain skills are not peers of `skills/strategy` or `skills/plan`. They
-live outside `skills/` entirely, bundled with the app the same way the core
-catalogue is, so the app never treats the packs as part of the always-on
-core surface:
-
-- **`domain-skills/<pack>/<skill>/SKILL.md`**, top-level, sibling to
-  `skills/`. A vendored-verbatim pack also holds an `ATTRIBUTION.md` in the
-  BMAD shape.
-- **`pack: <pack>`** in each skill's frontmatter, beside its other flow
-  fields, so the gate is checked in code rather than inferred.
-- **`domains`** on the goal: the packs it draws on, a list, so a mixed goal
-  ("build a business that funds my activism") carries more than one.
-  `intake` sets it from what the goal is, and only asks when it's unclear.
-  `load_skill` refuses a pack skill whose pack the goal doesn't carry, and
-  the refusal tells the model to ask the user and tag the goal, so a pack
-  that should fire on an untagged goal is caught the first time the model
-  reaches for it.
-
-The two failures this designs against are the fundraising skill firing on
-a park-cleanup goal, which the gate stops, and a pack that never fires,
-which the skill index (it lists every pack skill with its pack) and the
-state block (it names the packs on the goal and their skills) work against.
-
 ## Key ownership
 
 No new goal schema key per pack — fifteen packs would mean fifteen
@@ -99,31 +78,25 @@ reading — a documented sequence through the core, not a fifth new skill.
 Every candidate below gets checked against this before being built as a
 standalone skill: build new only where the core has nothing.
 
-A related sorting pass applies to candidates that read as domain-specific
-but aren't. Rumelt's strategy kernel is a check on `strategy` itself.
-Meadows' intervention points overlap `systems` directly. Duke's
-resulting-vs-process distinction belongs in `review`. *The Mom Test*
-applies to any goal requiring finding out what people actually want,
-including a job search's informational interviews. These belong in the
-core, or as domain-agnostic additions to it — not packaged as business
-skills just because the source happens to write for a business audience.
+Candidates that read as domain-specific but aren't go in the core
+instead, as Rumelt, Meadows, *Noise*, Duke, *The Mom Test* and Goldratt
+already have.
 
 ## Candidate domains
 
-Grouped by field. Business first by demand, but the pattern holds well past
-business, and several of the strongest candidates aren't business at all.
+Built so far: the business pack (`positioning`, `pricing`,
+`distribution`) and the activism pack. Repeating tasks in the plan are in
+place for the routines the health pack needs.
 
 ### Business: build and sell
 
 | Skill | Source | Mechanism | Output |
 |---|---|---|---|
-| Customer discovery | Rob Fitzpatrick, *The Mom Test* | Rules for which questions produce valid data; compliments are worthless, specifics about past behavior are gold | Validated or falsified demand assumption |
 | Jobs to be done | Clayton Christensen, *Competing Against Luck* | Interview protocol reconstructing the moment of switching | The job the product is hired for |
-| Positioning | April Dunford, *Obviously Awesome* | Ten-step sequence: competitive alternatives, unique attributes, value, segment | A committed positioning statement |
-| Pricing | Madhavan Ramanujam, *Monetizing Innovation* | Willingness-to-pay question sequence run before building | Price point and feature/tier split |
-| Distribution | Weinberg & Mares, *Traction*; Sean Ellis PMF survey | Bullseye ranked-channel elimination; the 40% "very disappointed" threshold | One channel to concentrate on |
 | Fundraising terms | Feld & Mendelson, *Venture Deals* | Clause-by-clause; economics-vs-control as the analytical frame | Term sheet read, clauses that matter flagged |
 | Operating cadence | Andy Grove, *High Output Management* | Managerial output-per-hour math, forecasting cadence, task-relevant maturity | An operating rhythm sized to the team |
+
+These wait on demand.
 
 ### Organizations and people
 
@@ -133,18 +106,6 @@ business, and several of the strongest candidates aren't business at all.
 | Difficult conversations | Stone, Patton & Heen (Harvard Negotiation Project) | Three-conversation decomposition: what happened, feelings, identity | A prepared conversation, not a script |
 | Important conversations | Patterson et al. | Safety diagnosis; when to step out of content and rebuild safety | A conversation plan with re-entry conditions |
 | Team dysfunction | Patrick Lencioni | Five-layer model, each layer prerequisite to the next | Diagnosis of which layer is actually broken |
-
-### Systems, decisions, and thinking
-
-Rumelt and Meadows below are flagged core candidates, not pack material —
-see Composition above.
-
-| Skill | Source | Mechanism | Output |
-|---|---|---|---|
-| Intervention points | Donella Meadows, *Thinking in Systems* | Twelve ranked points where a system can be changed, weakest to strongest | Where to intervene, ranked |
-| Strategy kernel | Richard Rumelt, *Good Strategy/Bad Strategy* | Diagnosis, guiding policy, coherent action; a bad-strategy detector (fluff, dodging the challenge, goals-as-strategy) | A kernel, or a verdict that current strategy is fluff |
-| Decision hygiene | Kahneman, Sibony & Sunstein, *Noise*; Annie Duke, *Thinking in Bets* | Decision hygiene protocol; resulting vs. process quality | A decision separated from its outcome |
-| Constraint theory | Goldratt, *The Goal* | Five focusing steps: identify, exploit, subordinate, elevate, repeat | The binding constraint, and what to do about it |
 
 ### Health, performance, and the personal
 
@@ -172,13 +133,8 @@ duplicate of it.
 
 ### Civic, legal, and organizing
 
-Depth under `exposure`, `stakeholders`, and `threat`, which already
-anticipate this territory.
-
 | Skill | Source | Mechanism | Output |
 |---|---|---|---|
-| Nonviolent action | Gene Sharp, *The Politics of Nonviolent Action*; Chenoweth & Stephan's 3.5% research | 198 catalogued methods; pillars-of-support analysis | A tactic selected against a pillar |
-| Community organizing | Saul Alinsky, *Rules for Radicals*; Marshall Ganz's public narrative | Self/us/now narrative structure; relational meeting practice | A recruitment approach, or a narrative |
 | Commons governance | Elinor Ostrom's eight design principles | Diagnostic against the eight principles | Which principle the arrangement violates |
 
 ### Money
@@ -198,76 +154,9 @@ bar exists to keep the count down. Below some threshold, the gating
 machinery isn't worth it: a domain that only yields two skills passing all
 three tests ships as loose skills, not a pack.
 
-## Status
+## Next
 
-Done:
-
-- The flagged core candidates are in the core: Rumelt's kernel in
-  `strategy`, Meadows' leverage points in `systems`, decision hygiene from
-  *Noise* in `decide`, Duke's resulting check in `review`, *The Mom Test* in
-  `recon`, and Goldratt's five focusing steps in `capacity`.
-- The business pack: `positioning` (Dunford), `pricing` (Ramanujam) and
-  `distribution` (Traction's Bullseye with the Ellis survey). Customer
-  discovery is served by `recon`; jobs to be done, fundraising terms and
-  operating cadence wait on demand.
-
-- The activism pack: `demands`, `pillars`, `tactics`, `organizing`,
-  `message` and `backfire`, with the depth in reference files beside
-  each skill. It covers the civic rows above except commons governance.
-
-- Repeating tasks in the plan: a task with `every` comes round on a
-  cadence, ticked per occurrence with a streak, so a habit, a training
-  block or a practice loop is one task, not a pile of copies.
-
-- A pack is a drop-in folder, held to a contract test, with a routing
-  check against a real model (below).
-
-Next: a health and performance pack, built on the drop-in path now that
-the plan can hold a routine.
-
-## A pack as a drop-in folder
-
-The guiding star is a great strategizing tool that stays simple to extend
-to new domains, not a smaller prompt. So the loading design stays as it
-is: core skills always listed in full, since picking the right core move
-is the product; a pack the goal isn't marked with is one line; a marked
-pack lists its skills in full, which is when good descriptions help the
-model pick well.
-
-A pack is its folder, and nothing else lists it:
-
-1. `PACK.md` is the single source. Its frontmatter carries the pack's
-   `description` and `carries`, the test for which goals carry it.
-2. The pack list comes from the bundled `domain-skills/` folders. Core
-   checks only that a pack name is well formed; the app refuses a
-   `domains` write naming a pack it doesn't bundle.
-3. `intake` tags a goal from each pack's own `carries` test, filled into
-   its text from the bundled packs.
-4. A pack contract test (`apps/pwa/test/packs.test.ts`) runs on every
-   pack, present and future: a `PACK.md` with both fields; each skill with
-   its flow fields, `requires: goal`, a next step, Voice and Execution
-   Sequence sections, a `## Source` section or reference files it reads,
-   every reference file it names present and every one present read, and
-   its own text within 8,000 characters, its depth in reference files.
-
-Adding a domain is writing a folder of good skills; the contract test
-holds it to the bar the existing packs meet.
-
-The routing check (`apps/pwa/eval/routing.eval.ts`, `npm run routing -w
-@gambit/pwa` with `GAMBIT_EVAL_KEY` set) sends a dozen goal openings to a
-real model with Gambit's own system prompt and records which skill it
-loads first. It calls a paid API, so it runs before a release rather than
-on every change. A new pack adds its openings to it: it guards the risk
-that grows with every pack, the advisor reaching for the wrong skill.
-
-## Sequencing
-
-Order of operations: sort every flagged core-vs-pack candidate first, since
-that reassigns several rows in the tables above before any pack is
-specified. Then specify one pack fully against the inclusion bar to find
-the actual cost of a pack. Then decide whether to repeat the pattern.
-
-Business is the obvious first pack by demand. Health/performance is the
-stronger first pack by risk: it's a domain where generic advice is most
-visibly inadequate, the sources are unusually rigorous, and the core
-doesn't cover it at all.
+The health and performance pack, the stronger next pack by risk: generic
+advice is most visibly inadequate there, the sources are unusually
+rigorous, and the core doesn't cover it. Each new pack also adds its
+openings to the routing check.
