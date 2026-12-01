@@ -40,7 +40,8 @@ Before any push, list what is settled, one line each, so a push does not reopen 
 ## Starting
 
 - A method or direction named in the call runs straight away: a named direction gets its best-fitting `core` method. Say in one line if it fits the target oddly, then run it anyway.
-- Otherwise, name in one line where the target is probably weak, then offer three methods from the `core` index, each from a different direction, the best fit for that weakness first. Use the reply's `options` for the menu: the three methods, then "Done", and nothing else. The user can also name any method, old names included, or ask to see them all.
+- Otherwise, name in one line where the target is probably weak, then offer three methods from the `core` index, each from a different direction, the best fit for that weakness first. Use the reply's `options` for the menu: the three methods, then "Done", and nothing else: the full catalog lives behind the link. Set the reply's `picker` to `methods`: the page adds a "See all strategies" link that opens the whole catalog, so you never list it in chat. The user can also name any method, old names included.
+- A message naming methods ("Run these methods: Red Team, Pre-mortem Analysis") is the user's pick from that catalog: run them in the order given, one round each.
 
 ## Running a method
 

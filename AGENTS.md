@@ -157,7 +157,17 @@ v7.1.0 — attribution, pinned version and license in `apps/pwa/vendor/BMAD/`:
   can be left out for a grave goal).
 
 Both tools refuse to list a whole catalog unasked, and draw random picks
-spread across directions or categories.
+spread across directions or categories. The user browses a whole catalog
+on the page instead: a reply carrying `picker` (`methods` or `techniques`)
+adds a "See all strategies" link on its own line under its options, which
+opens `MethodPicker` (`apps/pwa/src/components/MethodPicker.tsx`, layout and
+message in `src/lib/picker.ts`): the whole catalog as one list to scroll,
+with no filters or search. The user ticks up to 3 methods, or up to 4 techniques
+(group ones included: with one user, the advisor takes the other seats;
+how the session runs is asked in chat), and the
+picks go to the chat as the user's own message, which the skill runs. The
+catalogs themselves stay in English on every locale; the page around them
+is translated.
 
 The set draws on several domains deliberately, and the divisions matter
 when extending it. Operational planning doctrine supplies `strategy`,

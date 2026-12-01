@@ -97,5 +97,22 @@
   "dictation.languageNotSupported": "Lingua non supportata.",
   "dictation.stopped": "La dettatura si è interrotta inaspettatamente.",
   "error.dailyLimit": "Limite giornaliero raggiunto. Continua domani, o aggiungi la tua chiave per andare avanti ora.",
-  "addOwnKey": "Aggiungi la tua chiave"
+  "addOwnKey": "Aggiungi la tua chiave",
+  "picker.browse": "Vedi tutte le strategie",
+  "picker.title.methods": "Metodi per mettere alla prova",
+  "picker.title.techniques": "Tecniche di brainstorming",
+  "picker.intro.methods": "Scegli fino a {max} metodi da usare.",
+  "picker.intro.techniques": "Scegli fino a {max} tecniche da usare.",
+  "picker.direction.wrong": "Cosa non va",
+  "picker.direction.missing": "Cosa manca",
+  "picker.direction.premise": "La premessa",
+  "picker.direction.simplify": "Più semplice",
+  "picker.direction.future": "Il futuro",
+  "picker.direction.other-side": "L'altra parte",
+  "picker.count": "{n} su {max} scelti",
+  "picker.clear": "Cancella",
+  "picker.send.methods": "Avvia",
+  "picker.send.techniques": "Inizia",
+  "picker.sendMethods": "Applica questi metodi: {list}",
+  "picker.sendTechniques": "Facciamo brainstorming con: {list}"
 }

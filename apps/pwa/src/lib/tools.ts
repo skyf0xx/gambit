@@ -5,6 +5,7 @@ import { applyOp, readRecord } from './goals';
 import { db } from './db';
 import { today } from './dates';
 import { getSkillStore, skillText, skillFile, skillFlows, skillShapes, flowOf, elicitationMethods, DIRECTIONS, type Direction, brainstormTechniques, GOOD_FOR, type GoodFor } from './skills';
+import { PICKERS } from './picker';
 import { t } from './i18n';
 
 export interface ToolContext {
@@ -58,6 +59,7 @@ export const replySchema = z.object({
   bottomLine: z.string().min(1).max(120).describe('What you need from the user now, or your one recommended next move. One sentence, with no label in front (the page adds one).'),
   kind: z.enum(REPLY_KINDS).describe('question: you need a fact only they have. decision: they must make a call. confirm: you want a yes before writing. fyi: nothing needed, here is the next move.'),
   options: z.array(z.string().min(1).max(40)).max(5).optional().describe('Up to 5 short answers the user can tap instead of typing, recommended one first. Omit for an open question.'),
+  picker: z.enum(PICKERS).optional().describe('Only while elicit (methods) or brainstorm (techniques) shows its menu: adds a "See all strategies" link that opens the whole catalog, so the user can tick their own. Their picks arrive as their next message.'),
 }).refine((r) => replyWords(r) <= REPLY_MAX_WORDS, { message: `The reply runs past ${REPLY_MAX_WORDS} words in all. Cut it: one point, one ask.` });
 export type Reply = z.infer<typeof replySchema>;
 

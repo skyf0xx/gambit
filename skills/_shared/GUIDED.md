@@ -150,6 +150,9 @@ it after any goal writes, once, as the last thing in the turn:
   typing, recommended first — the alternatives menu, a confirm's "Yes" /
   "Not quite", a decision's live choices, a skill's method menu. Omit
   for an open question.
+- `picker`: only on `elicit`'s or `brainstorm`'s menu (`methods` or
+  `techniques`). It adds a "See all strategies" link to the whole catalog; the
+  user's picks come back as their next message.
 
 The whole reply — `say`, `bottomLine` and `options` together — stays
 under 80 words, and is rejected past that. People don't write walls of

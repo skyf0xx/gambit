@@ -44,8 +44,8 @@ These are the only two menus in the session: how to run it is the user's pick, w
 
 - `categories` gives the categories and the `goodFor` tags. Pick by tag: `strategy` for where to push, `planning` for steps, `unstuck` when ideas have dried up, `diagnosis` for why something isn't working, `personal` for what the user wants, `novel` for ideas nobody has tried, `feature` for a new offer.
 - `list` with `goodFor` (and `audience: "solo"` unless it's a group) gives the index; `show` gives one technique's full row when it is about to run.
-- Offer the three as reply `options` with "Go" (run the three as offered), and nothing else, whatever earlier menus in the chat held. Ask the stance before this menu, so the batch fits it. The user can also name any technique or a category. Leave out `playful` ones (`playful: false`) when the goal is grave, such as a legal fight or a health matter.
-- A technique written for a group (`audience` group) still runs when it's just the user and you: you take the other seats, adding your entries in each round alongside theirs.
+- Offer the three as reply `options` with "Go" (run the three as offered), and nothing else, whatever earlier menus in the chat held, and set the reply's `picker` to `techniques`: the page adds a "See all strategies" link where the user picks up to four techniques from the whole library themselves. Ask the stance before this menu, so the batch fits it. The user can also name any technique or a category. Leave out `playful` ones (`playful: false`) when the goal is grave, such as a legal fight or a health matter.
+- A message naming techniques ("Let's brainstorm with: Backcasting, Reverse Brainstorming") is the user's pick from that page: it settles the batch, so start the first technique straight away. A technique written for a group (`audience` group) still runs when it's just the user and you: you take the other seats, adding your entries in each round alongside theirs.
 
 ### 3. Diverge
 

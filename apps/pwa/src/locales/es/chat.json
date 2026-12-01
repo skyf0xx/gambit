@@ -100,5 +100,22 @@
   "dictation.languageNotSupported": "Idioma no compatible.",
   "dictation.stopped": "El dictado se detuvo inesperadamente.",
   "error.dailyLimit": "Límite diario alcanzado. Sigue mañana, o añade tu propia clave para continuar ahora.",
-  "addOwnKey": "Añadir tu clave"
+  "addOwnKey": "Añadir tu clave",
+  "picker.browse": "Ver todas las estrategias",
+  "picker.title.methods": "Métodos para poner a prueba",
+  "picker.title.techniques": "Técnicas de lluvia de ideas",
+  "picker.intro.methods": "Elige hasta {max} métodos para usar.",
+  "picker.intro.techniques": "Elige hasta {max} técnicas para usar.",
+  "picker.direction.wrong": "Qué falla",
+  "picker.direction.missing": "Qué falta",
+  "picker.direction.premise": "La premisa",
+  "picker.direction.simplify": "Más simple",
+  "picker.direction.future": "El futuro",
+  "picker.direction.other-side": "La otra parte",
+  "picker.count": "{n} de {max} elegidos",
+  "picker.clear": "Borrar",
+  "picker.send.methods": "Aplicar",
+  "picker.send.techniques": "Empezar",
+  "picker.sendMethods": "Aplica estos métodos: {list}",
+  "picker.sendTechniques": "Hagamos una lluvia de ideas con: {list}"
 }
