@@ -11,7 +11,9 @@ test('domains lists known packs once each, and an older goal reads with none', (
   assert.deepEqual(g.domains, []);
   assert.equal(goalSchema.safeParse({ ...g, domains: ['business'] }).success, true);
   assert.equal(goalSchema.safeParse({ ...g, domains: ['business', 'business'] }).success, false);
-  assert.equal(goalSchema.safeParse({ ...g, domains: ['cooking'] }).success, false);
+  // Core checks a pack name's shape; the app checks the pack exists.
+  assert.equal(goalSchema.safeParse({ ...g, domains: ['cooking'] }).success, true);
+  assert.equal(goalSchema.safeParse({ ...g, domains: ['Cooking!'] }).success, false);
   const { domains: _, ...older } = g;
   assert.deepEqual(goalSchema.parse(older).domains, []);
 });

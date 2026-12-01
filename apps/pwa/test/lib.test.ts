@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { WRITABLE_KEYS, PHASES, DOMAINS, stubGoal, writersOf } from '@gambit/core';
-import { PREAMBLE, SECTION_SHAPES, KEY_SHAPES, buildStore, bundledFiles, domainPackOf, packDescriptions, guidedRules, methods, techniques, brainstormTechniques, skillFile, skillFlows, skillIndexText, skillShapes, elicitationMethods } from '../src/lib/skills';
+import { WRITABLE_KEYS, PHASES, stubGoal, writersOf } from '@gambit/core';
+import { PREAMBLE, SECTION_SHAPES, KEY_SHAPES, buildStore, bundledFiles, domainPackOf, packs, guidedRules, methods, techniques, brainstormTechniques, skillFile, skillFlows, skillIndexText, skillShapes, elicitationMethods } from '../src/lib/skills';
 import { compactToolResults, trimHistory, keepLastTurns, flowText, CHAT_TURNS, HISTORY_CHAR_BUDGET } from '../src/lib/agent';
 import type { ModelMessage } from 'ai';
 import type { DisplayMsg } from '../src/lib/db';
@@ -52,17 +52,15 @@ describe('skills and preamble', () => {
     for (const p of PHASES) expect(flows.some((f) => f.phase === p), p).toBe(true);
   });
   it('gates each domain pack skill by the pack its directory names', () => {
-    expect(Object.entries(domainPackOf).sort()).toEqual([
-      ['backfire', 'activism'], ['demands', 'activism'], ['distribution', 'business'], ['message', 'activism'],
-      ['organizing', 'activism'], ['pillars', 'activism'], ['positioning', 'business'], ['pricing', 'business'], ['tactics', 'activism'],
-    ]);
+    // Every pack skill's frontmatter names the folder it sits in, and
+    // every pack folder has its PACK.md: the folders are the list.
+    const DOMAINS = Object.keys(packs);
     for (const [name, pack] of Object.entries(domainPackOf)) {
-      const flow = store.index.find((s) => s.name === name)!.flow;
-      expect(flow.pack, name).toBe(pack);
+      expect(store.index.find((s) => s.name === name)!.flow.pack, name).toBe(pack);
       expect(DOMAINS, name).toContain(pack);
     }
     expect(store.index.filter((s) => s.flow.pack).map((s) => s.name).sort()).toEqual(Object.keys(domainPackOf).sort());
-    expect(Object.keys(packDescriptions).sort()).toEqual([...DOMAINS].sort());
+    expect(new Set(Object.values(domainPackOf))).toEqual(new Set(DOMAINS));
     const untagged = skillIndexText(store);
     expect(untagged).not.toContain('- pricing');
     expect(untagged).toContain('- business pack (distribution, positioning, pricing): For a goal that succeeds when someone pays');

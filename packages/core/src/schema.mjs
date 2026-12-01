@@ -452,9 +452,14 @@ const subGoal = z
 // The domain packs a goal draws on (domain-skills/<pack>/): set by intake,
 // checked by canLoad (flow.mjs) before a pack's skill loads. A goal can be
 // more than one kind ("a business that funds my activism"), so it is a list.
-export const DOMAINS = ['business', 'activism'];
+// Core holds no list of packs: a pack is a folder the app bundles, so core
+// checks only that a name is well formed, and the app refuses a domains
+// write naming a pack it doesn't have.
+export const PACK_NAME = /^[a-z][a-z0-9-]{1,23}$/;
+export const DOMAINS_MAX = 8;
 
-const domains = z.array(z.enum(DOMAINS)).max(DOMAINS.length).refine((ds) => new Set(ds).size === ds.length, 'each domain once');
+const domains = z.array(z.string().regex(PACK_NAME, 'a pack name: lower-case letters, digits and dashes'))
+  .max(DOMAINS_MAX).refine((ds) => new Set(ds).size === ds.length, 'each domain once');
 
 export const goalSchema = z.object({
   schemaVersion: z.literal(5),

@@ -24,11 +24,22 @@ export const domainPackOf: Record<string, string> = Object.fromEntries(
   Object.keys(domainGlob).map((k) => k.slice(k.lastIndexOf('/domain-skills/') + '/domain-skills/'.length).split('/')).map(([pack, skill]) => [skill, pack]),
 );
 /** PWA-native skills ship with the app. */
-/** Each domain pack's one-line description, from domain-skills/<pack>/PACK.md:
- * what the skill index shows of a pack the goal isn't marked with. */
-export const packDescriptions: Record<string, string> = Object.fromEntries(
-  Object.entries(packGlobInfo).map(([k, v]) => [k.split('/').at(-2)!, parseFrontmatter(v).meta.description ?? '']),
+/** Every domain pack the app bundles, from domain-skills/<pack>/PACK.md:
+ * the folder is the pack. `description` is what the skill index shows of a
+ * pack the goal isn't marked with; `carries` is intake's test for which
+ * goals carry it. Adding a pack is adding its folder: nothing else lists it. */
+export const packs: Record<string, { description: string; carries: string }> = Object.fromEntries(
+  Object.entries(packGlobInfo).map(([k, v]) => {
+    const { meta } = parseFrontmatter(v);
+    return [k.split('/').at(-2)!, { description: meta.description ?? '', carries: meta.carries ?? '' }];
+  }),
 );
+export const packDescriptions: Record<string, string> = Object.fromEntries(Object.entries(packs).map(([p, x]) => [p, x.description]));
+
+/** intake's text names each pack and when a goal carries it, filled in
+ * from the bundled packs where intake says {{packs}}. */
+const withPacks = (md: string) =>
+  md.replace('{{packs}}', Object.entries(packs).sort(([a], [b]) => a.localeCompare(b)).map(([p, x]) => `- **${p}**: ${x.carries}`).join('\n\n'));
 export const nativeFiles: Record<string, string> = Object.fromEntries(Object.entries(nativeGlob).map(([k, v]) => [rel(k), v]));
 
 export function parseFrontmatter(md: string): { meta: Record<string, string>; body: string } {
@@ -52,6 +63,7 @@ let cache: SkillStore | null = null;
 
 export function buildStore(packFiles: Record<string, string>, version: string): SkillStore {
   const files = { ...packFiles, ...nativeFiles };
+  if (files['skills/intake/SKILL.md']) files['skills/intake/SKILL.md'] = withPacks(files['skills/intake/SKILL.md']);
   const index = Object.keys(files)
     .filter((p) => /^skills\/[^/_][^/]*\/SKILL\.md$/.test(p))
     .map((p) => {

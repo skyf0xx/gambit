@@ -14,7 +14,7 @@
 //   phase:      its place in the method (PHASES), or "any" for a skill
 //               outside the cycle (onboard, brief, elicit)
 //   pack:       the domain pack a skill under domain-skills/ belongs to
-//               (DOMAINS); it loads only on a goal whose `domains` holds it
+//               (its folder name); it loads only on a goal whose `domains` holds it
 //
 // The agent tools call canLoad / canWrite and return a refusal as a tool
 // error, so the model corrects itself in the same turn. suggestSkills reads
@@ -35,7 +35,7 @@
 // loads (FlowSession.cleared), so the whole batch lands in that one turn.
 
 import { WRITABLE_KEYS, currentFocusEntry } from './ops.mjs';
-import { DOMAINS, STUB_CRITERION, focusLineOf, hasBranch, tasksOf, taskState, milestonesOf, dueOn } from './schema.mjs';
+import { PACK_NAME, STUB_CRITERION, focusLineOf, hasBranch, tasksOf, taskState, milestonesOf, dueOn } from './schema.mjs';
 
 export const FLOW_KEYS = [...WRITABLE_KEYS, 'log'];
 const REQUIRES = ['goal', 'any'];
@@ -86,7 +86,7 @@ export function skillFlow(name, meta) {
     ...(reads.length && !WRITABLE_KEYS.includes(writes[0]) ? ['reads: needs a section of its own as the first key in writes'] : []),
     ...(REQUIRES.includes(requires) ? [] : [`requires: must be one of ${REQUIRES.join(', ')}`]),
     ...(SKILL_PHASES.includes(phase) ? [] : [`phase: must be one of ${SKILL_PHASES.join(', ')}`]),
-    ...(pack === undefined || DOMAINS.includes(pack) ? [] : [`pack: must be one of ${DOMAINS.join(', ')}`]),
+    ...(pack === undefined || PACK_NAME.test(pack) ? [] : ['pack: a pack name, lower-case letters, digits and dashes (its folder in domain-skills/)']),
     ...(pack && requires !== 'goal' ? ['pack: a pack skill needs requires: goal, since the goal says which packs apply'] : []),
   ];
   return { name, writes, reads, requires, next, phase, ...(pack ? { pack } : {}), checkpoint: meta.checkpoint === 'true', errors };
