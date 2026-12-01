@@ -6,3 +6,5 @@ Five rows written for software teams are left out (Code Review Gauntlet, Perform
 Cross-Functional War Room, Architecture Decision Record, Security Audit Personas); the rest keep
 upstream's numbers, names and aliases.
 
+`brain-methods.csv` is BMAD Method v7.1.0's brainstorming technique library
+(`skills/core-tools/bmad-brainstorming/assets/brain-methods.csv`), unchanged, under the same license.

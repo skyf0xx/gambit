@@ -1,5 +1,6 @@
 import guidedMd from '../../../../skills/_shared/GUIDED.md?raw';
 import methodsCsv from '../../vendor/BMAD/methods.csv?raw';
+import brainCsv from '../../vendor/BMAD/brain-methods.csv?raw';
 import { skillFlow, type SkillFlow } from '@gambit/core';
 import { pageGlossary } from './glossary';
 import { LOCALES, locale } from './i18n';
@@ -181,6 +182,70 @@ export function elicitationMethods(args: { command: string; directions?: string[
   }
 }
 
+// ---- Brainstorming technique library (ported BMAD data; owns no schema key) ----
+
+/** What a technique is good for, as the brainstorm skill reads the tag. */
+export const GOOD_FOR = {
+  strategy: 'where to push and how to win',
+  planning: 'turning a direction into steps',
+  unstuck: 'breaking a stall when ideas dry up',
+  diagnosis: 'finding why something is not working',
+  personal: 'what the user wants and can live with',
+  novel: 'ideas nobody has tried',
+  feature: 'a new offer, product or feature',
+} as const;
+export type GoodFor = keyof typeof GOOD_FOR;
+
+/** `provenance`: classic (well-known), signature (BMAD's own) or playful;
+ * `audience`: solo, group (needs several people) or either. */
+export interface Technique { num: number; category: string; name: string; description: string; provenance: string; goodFor: GoodFor[]; audience: 'solo' | 'group' | 'either' }
+
+export function parseTechniques(csv: string): Technique[] {
+  return csv.trim().split(/\r?\n/).slice(1).filter(Boolean).map((l, i) => {
+    const [category, name, description, , provenance, goodFor, audience] = parseCsvLine(l);
+    return {
+      num: i + 1, category, name, description, provenance,
+      goodFor: goodFor.split('|').filter((g): g is GoodFor => g in GOOD_FOR),
+      audience: audience === 'solo' || audience === 'group' ? audience : 'either',
+    };
+  });
+}
+
+export const techniques = parseTechniques(brainCsv);
+
+export function brainstormTechniques(args: { command: string; categories?: string[]; goodFor?: string[]; audience?: string; playful?: boolean; names?: string[]; n?: number; exclude?: string[] }) {
+  const short = (t: Technique) => `${t.num}. ${t.name} [${t.category}; ${t.goodFor.join('/')}${t.audience !== 'either' ? `; ${t.audience}` : ''}] — ${t.description}`;
+  const find = (k: string) => { const s = k.trim().toLowerCase(); return techniques.find((t) => String(t.num) === s || t.name.toLowerCase() === s); };
+  const narrow = (from: Technique[]) => from
+    .filter((t) => !args.categories?.length || args.categories.includes(t.category))
+    .filter((t) => !args.goodFor?.length || t.goodFor.some((g) => args.goodFor!.includes(g)))
+    // A solo user can't run a group technique; a group can run any.
+    .filter((t) => args.audience !== 'solo' || t.audience !== 'group')
+    .filter((t) => args.playful !== false || t.provenance !== 'playful');
+  switch (args.command) {
+    case 'categories': {
+      const counts: Record<string, number> = {};
+      for (const t of techniques) counts[t.category] = (counts[t.category] ?? 0) + 1;
+      return { categories: counts, goodFor: GOOD_FOR };
+    }
+    case 'list':
+      if (!args.categories?.length && !args.goodFor?.length) return { error: 'list needs categories or goodFor; the library is too large to list whole' };
+      return narrow(techniques).map(short);
+    case 'show': {
+      const found = (args.names ?? []).map((n) => find(n) ?? n);
+      const missing = found.filter((f): f is string => typeof f === 'string');
+      const rows = found.filter((f): f is Technique => typeof f !== 'string');
+      return missing.length ? { techniques: rows, notFound: missing } : rows;
+    }
+    case 'random': {
+      const skip = new Set((args.exclude ?? []).map((e) => find(e)?.num));
+      return spreadSample(narrow(techniques).filter((t) => !skip.has(t.num)), args.n ?? 3, (t) => t.category).map(short);
+    }
+    default:
+      return { error: 'command must be categories, list, show or random' };
+  }
+}
+
 // ---- Surface preamble ----
 
 export const guidedRules = guidedMd.trim();
@@ -245,7 +310,7 @@ The skill index below lists every skill. When one applies, call load_skill(name)
 - Only the active skill writes, and only the keys it declares; the state block below names them. To write another key, load the skill that writes it. A user reporting a next action done, blocked or dropped goes to \`plan\`.
 - A skill that writes shows the user its read as a confirm reply and writes after they answer, so never in the turn it was loaded. Status flips and log entries are the exception.
 - A skill that needs a defined goal won't load on a stub; \`intake\` defines it.
-- \`elicit\` runs inside the active skill: it pressure-tests that skill's work, then finish_skill hands back to it.
+- \`elicit\` and \`brainstorm\` run inside the active skill: elicit pressure-tests that skill's work, brainstorm widens the field of ideas before it narrows; finish_skill hands back to it.
 - When the user brings several updates at once, load \`sitrep\`: it routes each to its skill with route_updates, and once they confirm, the state block lists the routed updates to load and write in that turn.
 - When a skill's work is done and nothing follows, call finish_skill. To move on, load the next skill.
 - Every goal moves through one method, in order: define, understand, direct, develop, plan, stress, then run and loop back to direct. Each skill belongs to one phase, and each phase asks only what the goal calls for. The state block names where the goal sits.

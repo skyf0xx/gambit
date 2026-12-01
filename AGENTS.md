@@ -20,8 +20,8 @@ system prompt — the app's runtime instructions to the model live in
 apps/pwa/            the app — Vite + React + Dexie
   src/lib/           storage, agent loop, tools, providers, skills bundling
   src/components/    chat, dashboard (driven by packages/core's display registry), settings
-  skills/            PWA-native skills: intake, elicit
-  vendor/BMAD/       vendored elicitation method catalog (methods.csv, LICENSE, ATTRIBUTION.md)
+  skills/            PWA-native skills: intake, elicit, brainstorm
+  vendor/BMAD/       vendored BMAD catalogs (methods.csv, brain-methods.csv, LICENSE, ATTRIBUTION.md)
 
 packages/core/        shared logic, framework-agnostic
   src/schema.mjs      the Zod schema (goalSchema) — authoritative contract
@@ -135,12 +135,29 @@ Pack skills own no key. Each writes into keys the core already has
 pack needs its name in `DOMAINS` (`packages/core/src/schema.mjs`) and a
 line in `intake`'s step 5 saying which goals carry it.
 
-`intake` and `elicit` (`apps/pwa/skills/`) are PWA-native: `intake` runs
-first-contact goal setup in place of a CLI's file-creation step, and
-`elicit` is the pressure-test-before-committing checkpoint other skills
-call. `elicit`'s method catalog (`apps/pwa/vendor/BMAD/methods.csv`) is
-vendored from [BMAD-METHOD](https://github.com/bmad-code-org/BMAD-METHOD) —
-attribution and license in the same directory.
+`intake`, `elicit` and `brainstorm` (`apps/pwa/skills/`) are PWA-native:
+`intake` runs first-contact goal setup in place of a CLI's file-creation
+step; `elicit` is the pressure-test-before-committing checkpoint other
+skills call; `brainstorm` is the divergent checkpoint that widens the field
+of ideas and narrows it to a short list (`options` calls it when it can't
+find two distinct courses). Both checkpoints write nothing. Their catalogs
+are vendored from [BMAD-METHOD](https://github.com/bmad-code-org/BMAD-METHOD)
+v7.1.0 — attribution, pinned version and license in `apps/pwa/vendor/BMAD/`:
+
+- `methods.csv`, served by the `elicitation_methods` tool: each method has
+  a `direction` (`wrong`, `missing`, `premise`, `simplify`, `future`,
+  `other-side`: what the push does to the draft), a `form` line (the shape
+  of its output), a `tier` (`core` is the index, `more` resolves by name)
+  and `aliases` (older names). Upstream rows written for software teams
+  are left out.
+- `brain-methods.csv`, served by the `brainstorm_techniques` tool,
+  verbatim: each technique has a category, `good_for` tags (`strategy`,
+  `planning`, `unstuck`, `diagnosis`, `personal`, `novel`, `feature`), an
+  `audience` (`solo`, `group`, `either`) and a provenance (`playful` ones
+  can be left out for a grave goal).
+
+Both tools refuse to list a whole catalog unasked, and draw random picks
+spread across directions or categories.
 
 The set draws on several domains deliberately, and the divisions matter
 when extending it. Operational planning doctrine supplies `strategy`,
@@ -193,7 +210,7 @@ loop. Each skill declares its phase in its frontmatter (`phase:`).
 | 6 | `stress` | How does it fail, and what does it cost the user? | `threat`, `premortem`, `exposure` | a `threat` risk, if the goal rests on others or the plan escalates; an `exposure` entry, if a `power` escalation is still to go |
 | 7 | `run` | What happened, what now? | `sitrep`, `comms`, `negotiate`, `forecast`, `experiment`, `review`, `eval` | never: it loops back to `direct` on a review, a stale focus, or a branch taken |
 
-`onboard`, `brief` and `elicit` sit outside the cycle (`phase: any`).
+`onboard`, `brief`, `elicit` and `brainstorm` sit outside the cycle (`phase: any`).
 
 How much each phase asks scales with the goal, read from the goal itself
 rather than a size the user picks. A goal that rests on other people's
@@ -222,7 +239,7 @@ Each skill declares its place in the flow in its `SKILL.md` frontmatter:
 - `reads` — the keys its section is built from (the section is the first
   key in `writes`)
 - `checkpoint: true` — runs inside the active skill instead of replacing it
-  (`elicit`)
+  (`elicit`, `brainstorm`)
 - `phase` — its place in the method (`define`, `understand`, `direct`,
   `develop`, `plan`, `stress`, `run`), or `any` for a skill outside it
 - `pack` — a domain pack skill's pack (`DOMAINS`); it needs `requires: goal`

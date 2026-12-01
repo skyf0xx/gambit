@@ -1,19 +1,20 @@
 import { describe, it, expect } from 'vitest';
 import { WRITABLE_KEYS, PHASES, DOMAINS, stubGoal, writersOf } from '@gambit/core';
-import { PREAMBLE, SECTION_SHAPES, KEY_SHAPES, buildStore, bundledFiles, domainPackOf, packDescriptions, guidedRules, methods, skillFile, skillFlows, skillIndexText, skillShapes, elicitationMethods } from '../src/lib/skills';
+import { PREAMBLE, SECTION_SHAPES, KEY_SHAPES, buildStore, bundledFiles, domainPackOf, packDescriptions, guidedRules, methods, techniques, brainstormTechniques, skillFile, skillFlows, skillIndexText, skillShapes, elicitationMethods } from '../src/lib/skills';
 import { compactToolResults, trimHistory, keepLastTurns, flowText, CHAT_TURNS, HISTORY_CHAR_BUDGET } from '../src/lib/agent';
 import type { ModelMessage } from 'ai';
 import type { DisplayMsg } from '../src/lib/db';
 
 describe('skills and preamble', () => {
   const store = buildStore(bundledFiles, 'test');
-  it('indexes the 20 core skills, the two native ones and the domain packs, excluding _shared', () => {
+  it('indexes the 20 core skills, the three native ones and the domain packs, excluding _shared', () => {
     const names = store.index.map((s) => s.name);
     expect(names).toContain('plan');
     expect(names).toContain('intake');
     expect(names).toContain('elicit');
+    expect(names).toContain('brainstorm');
     expect(names).not.toContain('_shared');
-    expect(names.length).toBe(22 + Object.keys(domainPackOf).length);
+    expect(names.length).toBe(23 + Object.keys(domainPackOf).length);
     expect(store.index.every((s) => s.description.length > 20)).toBe(true);
   });
   it('carries the guided-session rules from skills/_shared/GUIDED.md', () => {
@@ -45,9 +46,9 @@ describe('skills and preamble', () => {
       for (const n of f.next) expect(names, `${f.name} next`).toContain(n);
     }
     for (const k of [...WRITABLE_KEYS, 'log']) expect(writersOf(k, flows), k).not.toEqual([]);
-    expect(flows.filter((f) => f.checkpoint).map((f) => f.name)).toEqual(['elicit']);
-    expect(flows.filter((f) => f.requires === 'any').map((f) => f.name).sort()).toEqual(['elicit', 'intake', 'onboard']);
-    expect(flows.filter((f) => f.phase === 'any').map((f) => f.name).sort()).toEqual(['brief', 'elicit', 'onboard']);
+    expect(flows.filter((f) => f.checkpoint).map((f) => f.name).sort()).toEqual(['brainstorm', 'elicit']);
+    expect(flows.filter((f) => f.requires === 'any').map((f) => f.name).sort()).toEqual(['brainstorm', 'elicit', 'intake', 'onboard']);
+    expect(flows.filter((f) => f.phase === 'any').map((f) => f.name).sort()).toEqual(['brainstorm', 'brief', 'elicit', 'onboard']);
     for (const p of PHASES) expect(flows.some((f) => f.phase === p), p).toBe(true);
   });
   it('gates each domain pack skill by the pack its directory names', () => {
@@ -98,6 +99,18 @@ describe('skills and preamble', () => {
     expect(core.every((l) => l.includes('[future]'))).toBe(true);
     expect(elicitationMethods({ command: 'show', names: ['red team vs blue team'] })).toMatchObject([{ name: 'Red Team', direction: 'other-side' }]);
     expect(elicitationMethods({ command: 'show', names: ['Red Team', 'nope'] })).toMatchObject({ notFound: ['nope'] });
+  });
+  it('serves the brainstorm library by tag and audience', () => {
+    expect(techniques.length).toBeGreaterThan(100);
+    expect(techniques.every((t) => t.goodFor.length > 0)).toBe(true);
+    expect(brainstormTechniques({ command: 'list' })).toHaveProperty('error');
+    const solo = brainstormTechniques({ command: 'list', goodFor: ['strategy'], audience: 'solo', playful: false }) as string[];
+    expect(solo.length).toBeGreaterThan(10);
+    expect(solo.some((l) => l.includes('; group]'))).toBe(false);
+    expect(solo.some((l) => l.includes("Devil's Advocate Courtroom"))).toBe(false);
+    expect(brainstormTechniques({ command: 'show', names: ['brain writing round robin'] })).toMatchObject([{ audience: 'group' }]);
+    const draw = brainstormTechniques({ command: 'random', n: 4, goodFor: ['unstuck'] }) as string[];
+    expect(new Set(draw.map((d) => d.match(/\[([a-z_]+);/)![1])).size).toBe(4);
   });
   it('draws methods spread across directions', () => {
     const picks = elicitationMethods({ command: 'random', n: 6, tier: 'core' }) as string[];

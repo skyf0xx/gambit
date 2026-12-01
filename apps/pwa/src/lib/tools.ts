@@ -4,7 +4,7 @@ import { writeSection, appendLog, setStatus, remember, forget, canLoad, canWrite
 import { applyOp, readRecord } from './goals';
 import { db } from './db';
 import { today } from './dates';
-import { getSkillStore, skillText, skillFile, skillFlows, skillShapes, flowOf, elicitationMethods, DIRECTIONS, type Direction } from './skills';
+import { getSkillStore, skillText, skillFile, skillFlows, skillShapes, flowOf, elicitationMethods, DIRECTIONS, type Direction, brainstormTechniques, GOOD_FOR, type GoodFor } from './skills';
 import { t } from './i18n';
 
 export interface ToolContext {
@@ -199,6 +199,20 @@ export function makeTools(ctx: ToolContext) {
       }),
       execute: async (args) => elicitationMethods(args),
     }),
+    brainstorm_techniques: tool({
+      description: 'Serve the brainstorming technique library used by the brainstorm skill.',
+      inputSchema: z.object({
+        command: z.enum(['categories', 'list', 'show', 'random']),
+        categories: z.array(z.string()).optional().describe('Narrow list or random to these categories.'),
+        goodFor: z.array(z.enum(Object.keys(GOOD_FOR) as [GoodFor, ...GoodFor[]])).optional().describe('Narrow list or random to techniques good for these.'),
+        audience: z.enum(['solo', 'group']).optional().describe('solo leaves out techniques that need several people.'),
+        playful: z.boolean().optional().describe('false leaves out the playful ones.'),
+        names: z.array(z.string()).optional().describe('For show: technique names or numbers.'),
+        n: z.number().int().min(1).max(10).optional(),
+        exclude: z.array(z.string()).optional().describe('For random: names or numbers already offered or run.'),
+      }),
+      execute: async (args) => brainstormTechniques(args),
+    }),
   };
 }
 
@@ -216,6 +230,7 @@ export function toolLabel(name: string, input: unknown): string {
     case 'web_search': return i.query ? t('tools.searched', { query: i.query }) : t('tools.webSearch');
     case 'get_goal': return t('tools.getGoal');
     case 'elicitation_methods': return t('tools.methods');
+    case 'brainstorm_techniques': return t('tools.techniques');
     case 'route_updates': return t('tools.routeUpdates');
     default: return name;
   }
