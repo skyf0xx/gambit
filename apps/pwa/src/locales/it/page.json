@@ -153,5 +153,7 @@
   "forecast.knowVia": "saperlo il {date} tramite {via}",
   "forecast.action": "È successo?",
   "forecast.starter": "Verifico questa previsione: \"{statement}\". Essa ",
-  "before": "prima di {what}"
+  "before": "prima di {what}",
+  "meta.again": "di nuovo {date}",
+  "meta.streak": { "one": "{count} di fila", "other": "{count} di fila" }
 }

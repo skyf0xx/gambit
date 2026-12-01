@@ -153,5 +153,7 @@
   "forecast.knowVia": "savoir le {date} via {via}",
   "forecast.action": "Est-ce arrivé ?",
   "forecast.starter": "Je vérifie cette prévision : « {statement} ». Elle ",
-  "before": "avant {what}"
+  "before": "avant {what}",
+  "meta.again": "à refaire {date}",
+  "meta.streak": { "one": "{count} d'affilée", "other": "{count} d'affilée" }
 }

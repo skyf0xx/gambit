@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react';
-import { rendererForSection, isEditableLine, taskState, milestoneReached, afterThen, NEXT_ACTIONS_MAX } from '@gambit/core';
+import { rendererForSection, isEditableLine, taskState, milestoneReached, afterThen, occurrenceOf, streakOf, NEXT_ACTIONS_MAX } from '@gambit/core';
 import { setLineStatus, addMove, markTaskReplied, settleFork } from '../lib/edits';
 import { useSession } from '../lib/session';
 import { useLineMark, useMarksContext } from './marks/context';
@@ -12,7 +12,7 @@ import { nextMove, isSelf } from '../lib/slips';
 import { TextAction, PencilWord } from './ui';
 import { PencilUnderline } from './paper/PencilUnderline';
 import { PencilRule } from './paper/PencilRule';
-import { pencilDate, byDate, withProseDates, daysUntil, today } from '../lib/dates';
+import { pencilDate, byDate, withProseDates, daysUntil, today, everyText } from '../lib/dates';
 import { lineStretches } from '../lib/stretches';
 import { composeInChat } from '../lib/compose';
 import { hasKey, t } from '../lib/i18n';
@@ -672,18 +672,26 @@ function PlanStack({ lines, goalId, editable }: { lines: Any[]; goalId: string; 
           </MarkedRow>
         );
       }
-      const meta = [!isSelf(a.who) && a.who, a.to && t('page.meta.to', { name: a.to }), a.when && byDate(a.when)].filter(Boolean).join(' · ');
+      // A repeating task shows ticked while its current occurrence is done,
+      // with how often it comes round, when it's next due, and its streak.
+      const occ = a.status === 'pending' ? occurrenceOf(a, day) : null;
+      const shown = occ?.done ? 'done' : a.status;
+      const streak = occ ? streakOf(a, day) : 0;
+      const due = occ
+        ? [everyText(a.every), occ.done ? t('page.meta.again', { date: byDate(occ.due) }) : byDate(occ.due), streak > 1 && t('page.meta.streak', { count: streak })]
+        : [a.when && byDate(a.when)];
+      const meta = [!isSelf(a.who) && a.who, a.to && t('page.meta.to', { name: a.to }), ...due].filter(Boolean).join(' · ');
       const opens = unlocks(a);
       return (
-        <Toggle key={path} goalId={goalId} path={path} status={a.status} editable={editable} title={path === detailFor ? undefined : a.detail}>
-          <Line goalId={goalId} path={path} className={a.status === 'done' ? 'text-graphite' : ''}>
+        <Toggle key={path} goalId={goalId} path={path} status={shown} editable={editable} title={path === detailFor ? undefined : a.detail}>
+          <Line goalId={goalId} path={path} className={shown === 'done' ? 'text-graphite' : ''}>
             {/* Only the action is editable; who/when stays outside it. */}
             {editable && isEditableLine(path)
               ? <EditableText goalId={goalId} path={path} value={a.action}><span>{a.action}</span></EditableText>
               : <span>{a.action}</span>}
             {meta && <span className="ml-2 text-[14px] text-graphite">{meta}</span>}
           </Line>
-          {a.status !== 'done' && <ChainLine chain={chainAfter(a, tasks)} />}
+          {shown !== 'done' && <ChainLine chain={chainAfter(a, tasks)} />}
           {opens.length > 0 && <div className="text-[14px] leading-5 text-graphite">→ {opens.join(', ')}</div>}
           {a.replied && <div className="text-[14px] leading-5 text-graphite">{a.reply ? t('page.repliedWith', { date: pencilDate(a.replied), reply: a.reply }) : t('page.replied', { date: pencilDate(a.replied) })}</div>}
           {a.if?.happened && a.status !== 'done' && (

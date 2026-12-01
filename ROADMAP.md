@@ -215,9 +215,11 @@ Done:
   `message` and `backfire`, with the depth in reference files beside
   each skill. It covers the civic rows above except commons governance.
 
-Next: a health and performance pack. It needs recurring tasks in the plan
-first, since a habit, a training progression or a practice loop repeats on
-a cadence and the plan holds one-off tasks only.
+- Repeating tasks in the plan: a task with `every` comes round on a
+  cadence, ticked per occurrence with a streak, so a habit, a training
+  block or a practice loop is one task, not a pile of copies.
+
+Next: a health and performance pack, now that the plan can hold a routine.
 
 ## Sequencing
 

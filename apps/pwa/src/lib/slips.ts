@@ -1,5 +1,5 @@
 import type { LinePath } from './changes';
-import { taskState } from '@gambit/core';
+import { taskState, dueOn } from '@gambit/core';
 import { today } from './dates';
 import type { Goal } from './types';
 import { setLineStatus } from './edits';
@@ -64,7 +64,7 @@ export function nextMove(goal: Goal): SlipItem | null {
     for (let ai = 0; ai < line.nextActions.length; ai++) {
       const a = line.nextActions[ai];
       if (taskState(a, goal.plan, today()) === 'live') {
-        return { path: `plan.linesOfOperation.${li}.nextActions.${ai}`, action: a.action, who: a.who, when: a.when, detail: a.detail };
+        return { path: `plan.linesOfOperation.${li}.nextActions.${ai}`, action: a.action, who: a.who, when: dueOn(a, today()), detail: a.detail };
       }
     }
   }

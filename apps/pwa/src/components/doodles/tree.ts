@@ -1,4 +1,4 @@
-import { afterThen, currentFocusEntry, taskState } from '@gambit/core';
+import { afterThen, currentFocusEntry, taskState, dueOn } from '@gambit/core';
 import type { Goal } from '../../lib/types';
 import { lineStretches } from '../../lib/stretches';
 import { t } from '../../lib/i18n';
@@ -112,7 +112,7 @@ export function buildDoodleMap(goal: Goal, day: string): DoodleMap | null {
         kind: condition ? 'fork' : 'task',
         state: awaiting ? 'awaiting' : (tk.state as NodeState),
         to: a.to,
-        when: a.when,
+        when: dueOn(a, day),
         condition,
         chain: chain.length > 0 ? chain : undefined,
         focus: isFocus(a.action),

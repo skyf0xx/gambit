@@ -153,5 +153,7 @@
   "forecast.knowVia": "know {date} via {via}",
   "forecast.action": "Did it happen?",
   "forecast.starter": "Checking this prediction: \"{statement}\". It ",
-  "before": "before {what}"
+  "before": "before {what}",
+  "meta.again": "again {date}",
+  "meta.streak": { "one": "{count} in a row", "other": "{count} in a row" }
 }
