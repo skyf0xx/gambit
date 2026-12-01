@@ -35,7 +35,7 @@
 // loads (FlowSession.cleared), so the whole batch lands in that one turn.
 
 import { WRITABLE_KEYS, currentFocusEntry } from './ops.mjs';
-import { DOMAINS, STUB_CRITERION, focusLineOf, hasBranch, tasksOf, taskState, milestonesOf } from './schema.mjs';
+import { DOMAINS, STUB_CRITERION, focusLineOf, hasBranch, tasksOf, taskState, milestonesOf, dueOn } from './schema.mjs';
 
 export const FLOW_KEYS = [...WRITABLE_KEYS, 'log'];
 const REQUIRES = ['goal', 'any'];
@@ -307,7 +307,8 @@ export function suggestSkills(goal, today, skills = []) {
   if (experiments) out.push({ skill: 'experiment', why: `${n(experiments, 'experiment')} past ${experiments === 1 ? 'its' : 'their'} date`, todo: `Record ${experiments === 1 ? 'an experiment result' : `${experiments} experiment results`}`, say: { id: 'recordExperiments', count: experiments } });
   const tasks = tasksOf(goal.plan);
   const live = tasks.filter((t) => taskState(t.task, goal.plan, today) === 'live');
-  const overdue = live.filter((t) => past(t.task.when)).length;
+  // A repeating task is overdue only for its current occurrence.
+  const overdue = live.filter((t) => past(dueOn(t.task, today))).length;
   if (overdue) out.push({ skill: 'plan', why: `${n(overdue, 'move')} overdue`, todo: `Catch up on ${some(overdue, 'overdue move')}`, say: { id: 'catchUp', count: overdue } });
   const byId = new Map(tasks.filter((t) => t.task.id).map((t) => [t.task.id, t.task]));
   for (const { task } of live.filter((t) => t.task.if && 'noReply' in t.task.if)) {

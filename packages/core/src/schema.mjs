@@ -82,6 +82,14 @@ const posture = z.object({
 // power: ask, formal channels, go public). `replied` is the date they
 // answered, `reply` what they said.
 export const TASK_ID = /^[a-z0-9][a-z0-9-]{0,23}$/;
+// A repeating task (a habit, a training session, a weekly review) is one
+// task with `every`: it comes round every n days from `when`, its first
+// day, until `until` if set. Ticking it records the day in `doneDates`
+// (newest kept) and leaves it pending; it reads done until its next
+// occurrence comes round (occurrenceOf). Only the current occurrence
+// counts, so a missed day is just missed, never a pile of overdue copies.
+export const EVERY_MAX = 31;
+export const DONE_DATES_MAX = 30;
 export const ESCALATION_LEVELS = ['interests', 'rights', 'power'];
 
 const taskId = z.string().regex(TASK_ID, 'a short id: lower-case letters, digits and dashes, up to 24');
@@ -105,6 +113,9 @@ const nextAction = z.object({
   level: z.enum(ESCALATION_LEVELS).optional(),
   replied: dateString.optional(),
   reply: mediumLabel.optional(),
+  every: z.number().int().min(1).max(EVERY_MAX).optional(),
+  until: dateString.optional(),
+  doneDates: z.array(dateString).max(DONE_DATES_MAX).optional(),
 });
 
 // items: an optional flat sub-list (e.g. "8 subs, one line each") a
@@ -173,6 +184,45 @@ export function milestoneReached(step, plan) {
 
 const DAY_MS = 86_400_000;
 const daysBetween = (from, to) => Math.round((Date.parse(to) - Date.parse(from)) / DAY_MS);
+export const addDays = (date, n) => new Date(Date.parse(`${date}T12:00:00Z`) + n * DAY_MS).toISOString().slice(0, 10);
+
+/**
+ * Where a repeating task stands today: the occurrence it's on (`start`,
+ * the day it came due, or `when` while that's still ahead), the first day
+ * a tick counts toward it (`from`), whether it's ticked (`done`), the
+ * day it's next due (`due`: start, or the one after once ticked), and
+ * whether it has run past `until` (`over`). Null for a one-off task.
+ */
+export function occurrenceOf(task, today) {
+  if (!task?.every || !task.when) return null;
+  const ahead = today < task.when;
+  const k = ahead ? 0 : Math.floor(daysBetween(task.when, today) / task.every);
+  const start = addDays(task.when, k * task.every);
+  // A tick counts toward the occurrence from its start; before the first
+  // day, a tick within one interval of it counts toward that first one.
+  const from = ahead ? addDays(task.when, 1 - task.every) : start;
+  const done = (task.doneDates ?? []).some((d) => d >= from);
+  const due = done ? addDays(start, task.every) : start;
+  return { start, from, done, due, over: !!task.until && due > task.until };
+}
+
+/** The day a task is due: a one-off's `when`, a repeating task's next occurrence. */
+export function dueOn(task, today) {
+  return occurrenceOf(task, today)?.due ?? task?.when;
+}
+
+/** How many occurrences in a row were kept, counting back from the latest
+ * tick; 0 once an occurrence went by unticked. */
+export function streakOf(task, today) {
+  const dates = [...new Set(task?.doneDates ?? [])].sort();
+  if (!task?.every || !dates.length) return 0;
+  const occ = occurrenceOf(task, today);
+  // The open occurrence may still be ticked today; the one before it can't be.
+  if (!occ.done && daysBetween(dates.at(-1), occ.start) > task.every) return 0;
+  let n = 1;
+  for (let i = dates.length - 1; i > 0 && daysBetween(dates[i - 1], dates[i]) <= task.every; i--) n++;
+  return n;
+}
 
 /**
  * Where a task stands today. done, dropped and proposed are its status;
@@ -180,10 +230,15 @@ const daysBetween = (from, to) => Math.round((Date.parse(to) - Date.parse(from))
  * longer holds it), 'waiting' while its condition hasn't come true, and
  * 'live' when it is a move to make now. An escalation's condition comes
  * true once the task it follows went out, got no reply, and `days` passed.
+ * A repeating task reads 'done' while its current occurrence is ticked.
  * @returns {'done'|'dropped'|'proposed'|'blocked'|'waiting'|'live'}
  */
 export function taskState(task, plan, today) {
   if (task.status !== 'pending') return task.status;
+  // A repeating task ticked for this occurrence, or past its until, reads
+  // done until it comes round again: it isn't a move to make now.
+  const occ = occurrenceOf(task, today);
+  if (occ && (occ.done || occ.over)) return 'done';
   const byId = new Map(tasksOf(plan).map((t) => t.task).filter((x) => x.id).map((x) => [x.id, x]));
   const steps = new Map(milestonesOf(plan).map((m) => m.step).filter((x) => x.id).map((x) => [x.id, x]));
   const holds = (id) => (steps.has(id) ? !milestoneReached(steps.get(id), plan) : ['pending', 'proposed'].includes(byId.get(id)?.status));
@@ -511,7 +566,9 @@ export const writeRules = {
         ctx.addIssue({ code: 'custom', path: atStep(m, 'after'), message: `"${m.step.label}" lists no tasks; a milestone comes after the tasks that reach it, so give those tasks ids and list them in after` });
       }
       (m.step.after ?? []).forEach((id, k) => {
-        if (!byId.get(id)?.task) ctx.addIssue({ code: 'custom', path: atStep(m, 'after', k), message: `no task has id "${id}"; a milestone comes after the tasks that reach it` });
+        const reach = byId.get(id)?.task;
+        if (!reach) ctx.addIssue({ code: 'custom', path: atStep(m, 'after', k), message: `no task has id "${id}"; a milestone comes after the tasks that reach it` });
+        else if (reach.every && !reach.until) ctx.addIssue({ code: 'custom', path: atStep(m, 'after', k), message: `"${reach.action}" repeats with no end, so it never reaches a milestone; give it until, or reach it with a one-off task` });
       });
     }
     const links = (a) => [...(a.after ?? []), ...(a?.if && 'noReply' in a.if ? [a.if.noReply] : [])];
@@ -522,11 +579,19 @@ export const writeRules = {
       }
       (a.after ?? []).forEach((id, k) => {
         if (!byId.has(id) || id === a.id) ctx.addIssue({ code: 'custom', path: at(t, 'after', k), message: `no other task or milestone has id "${id}"` });
+        else if (byId.get(id).task?.every && !byId.get(id).task.until) ctx.addIssue({ code: 'custom', path: at(t, 'after', k), message: `"${byId.get(id).task.action}" repeats with no end, so nothing can wait on it; give it until` });
       });
       if (a.to && isSelfName(a.to)) {
         ctx.addIssue({ code: 'custom', path: at(t, 'to'), message: 'a message goes to someone else, never the user; the user\'s own work is a plain task' });
       }
       if (a.level && !a.to) ctx.addIssue({ code: 'custom', path: at(t, 'to'), message: 'a task on the ladder (level) is a message: say who it goes to' });
+      if (a.every) {
+        if (!a.when) ctx.addIssue({ code: 'custom', path: at(t, 'when'), message: 'a repeating task needs when: the first day it comes round' });
+        if (a.if || a.level) ctx.addIssue({ code: 'custom', path: at(t, a.if ? 'if' : 'level'), message: 'a repeating task is a routine, not a fork or an escalation; keep if and level for one-off moves' });
+        if (a.until && a.when && a.until < a.when) ctx.addIssue({ code: 'custom', path: at(t, 'until'), message: 'until comes before when, so it never comes round' });
+      } else if (a.until || a.doneDates) {
+        ctx.addIssue({ code: 'custom', path: at(t, a.until ? 'until' : 'doneDates'), message: 'until and doneDates belong to a repeating task; give it every, or drop them' });
+      }
       if (a.if && NO_FORK.test(a.action)) {
         ctx.addIssue({
           code: 'custom',
@@ -541,6 +606,7 @@ export const writeRules = {
           ctx.addIssue({ code: 'custom', path: at(t, 'if', 'noReply'), message: `no other task has id "${a.if.noReply}"` });
         } else {
           if (!sent.task.to) ctx.addIssue({ code: 'custom', path: at(t, 'if', 'noReply'), message: `"${sent.task.action}" goes to no one, so it can't get a reply; give it a to` });
+          if (sent.task.every) ctx.addIssue({ code: 'custom', path: at(t, 'if', 'noReply'), message: `"${sent.task.action}" repeats, so there's no one message to wait on a reply to; escalate a one-off message` });
           if (!a.to || !a.level) ctx.addIssue({ code: 'custom', path: at(t, 'level'), message: 'an escalation says who it goes to (to) and how hard it pushes (level)' });
           if (a.level && sent.task.level && ESCALATION_LEVELS.indexOf(a.level) < ESCALATION_LEVELS.indexOf(sent.task.level)) {
             ctx.addIssue({ code: 'custom', path: at(t, 'level'), message: `escalations climb ${ESCALATION_LEVELS.join(' → ')}; one at "${a.level}" can't follow one at "${sent.task.level}"` });

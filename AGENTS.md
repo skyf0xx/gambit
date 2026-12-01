@@ -435,8 +435,24 @@ plain todo plus, optionally:
   word is a name. The reading-grade check can't catch a run-on or
   headline-speak line of short words, so these are rules of their own, on
   the write path only.
+- `every: n` (days, 1-31): a repeating task, a routine that comes round
+  every n days from `when`, its first day, until `until` if set. Ticking
+  it doesn't mark it done: `setStatus` records the day in `doneDates`
+  (newest 30 kept) and it stays `pending`; unticking takes that
+  occurrence's tick back, and the tick on its last occurrence before
+  `until` finishes it. `occurrenceOf` (`schema.mjs`) derives where it
+  stands: only the current occurrence counts, so a missed day is just
+  missed, never a pile of overdue copies. `dueOn` gives a task's due day
+  (a repeating task's next occurrence) and `streakOf` the occurrences kept
+  in a row. A repeating task is never a fork or an escalation (no `if`,
+  no `level`, and no escalation waits on one), needs `when`, and a
+  milestone or an `after` points at one only if it has `until`. The page
+  shows it ticked while its occurrence is done, with how often, when it's
+  next due and its streak; the calendar export writes it as one event with
+  an `RRULE`.
 
-`taskState` reads a task as `blocked`, `waiting` or `live`; only a live
+`taskState` reads a task as `blocked`, `waiting` or `live` (a repeating
+task reads `done` while its current occurrence is ticked); only a live
 task is a move to make now, so only a live one can be the top move, count
 as overdue, or go on the calendar. Links point at real tasks and never loop.
 A conditional task is a fork: its move is one the user wouldn't make
