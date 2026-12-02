@@ -47,6 +47,11 @@ ONE ASK: [the single thing you want, if any — vague asks get ignored]
 
 If the purpose is fuzzy ("just want to share an update"), that's fine — say so explicitly rather than forcing a fake call-to-action.
 
+When the message sells (a product, a service, a cause asking for money or sign-ups),
+read with read_skill_file('comms', 'awareness.md') and add its two lines to the frame:
+how aware the audience is, and how many similar claims it has heard. Together they set
+what the message leads with.
+
 ### 3. Draft
 
 Write to the frame above. Lead with the point, not the windup. Cut anything that doesn't serve the purpose or the audience.
