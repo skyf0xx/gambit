@@ -1,6 +1,6 @@
 ---
 name: positioning
-description: Use on a business goal when it's unclear who the product is for, what it should be compared with, or why anyone picks it — before pricing, a launch, a pitch or a website rewrite, or when people who see it don't get it. Works April Dunford's positioning sequence from the customers who already love it to a committed positioning, recorded as a decision with a reverse-if.
+description: Use on a business goal when it's unclear who the product is for, what it should be compared with, or why anyone picks it — before pricing, a launch, a pitch or a website rewrite, when people who see it don't get it, or to learn why customers switched to it (the job they hire it for). Works April Dunford's positioning sequence from the customers who already love it, with switch interviews where there are customers, to a committed positioning, recorded as a decision with a reverse-if.
 display: decision-callout
 writes: decisions, intel, log
 requires: goal
@@ -50,6 +50,11 @@ prospects, the people who asked for it.
 
 No customers and no warm prospects means positioning is a guess. Say so, and add the
 questions that would settle it to `intel` (step 8) before committing to anything.
+
+When there are customers who switched to it, find out why with a switch interview: read
+with read_skill_file('positioning', 'switch.md'). It rebuilds one real purchase, from
+first thought to first use, and sorts what moved them into push, pull, anxiety and
+habit. Its job statement feeds step 6, and what they fired feeds step 3.
 
 ### 3. List the Real Alternatives
 
@@ -161,3 +166,9 @@ alone those collapse into this conversation, so this skill starts at her step on
 best customers. Her final step, capturing the positioning to share, becomes the
 `decisions` entry, so the positioning carries a reverse-if like any other committed
 call.
+
+The switch interview (switch.md) is the jobs-to-be-done method: Clayton Christensen,
+Taddy Hall, Karen Dillon & David Duncan, *Competing Against Luck* (2016), for the job
+theory, and Bob Moesta, *Demand-Side Sales 101* (2020), for the interview's timeline and
+the four forces. It serves as evidence for Dunford's steps here, not as a separate
+skill, since its output is the who and the alternative a positioning commits to.
