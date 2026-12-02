@@ -67,11 +67,9 @@ Read the marking back out loud and let the user correct it. A stalled influence 
 
 Ask for a deadline as a real calendar date; if there truly is none, record none. Ask who is already on this or will have to be: confirmed, tentative, or only a lead. Names and what each is doing, nothing more. Someone listed here leaves `stakeholders` if they were on it, so carry any interest worth keeping into their `detail`.
 
-Then mark the goal's kind, without asking unless it's unclear. `domains` lists the packs of deeper skills this goal can use:
+Then mark the goal's kind, without asking unless it's unclear. `domains` lists the packs of deeper skills this goal can use; a goal carries a pack when:
 
-- **business**: the goal succeeds when someone pays, or chooses the user's product or service over the alternatives — a product launch, a first customer, a price change, a shop, a freelance practice, a fundraise. A cause, a job search, a fitness or personal goal is not business, even if money is involved.
-
-- **activism**: the goal succeeds when an authority or institution changes a decision because enough people pressed it together — a campaign, a protest movement, a tenants' or workers' fight, a local cause against a council or a company. One person's complaint to a body is not activism; the core's escalation ladder handles it.
+{{packs}}
 
 A goal can be more than one kind, or none; most goals carry none. Never ask the user to pick from a list. When it's unclear, ask one plain question ("Is this something you're selling?").
 

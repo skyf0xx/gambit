@@ -47,6 +47,10 @@ or budget. Test: if the first course failed completely, would the second still b
 open? The same ask at three volumes (ask, complain, go public) is one course with an
 chain of escalations, which `plan` links, not three courses.
 
+When you can't find two that pass that test, or the user wants more to pick from, load
+`brainstorm` before settling for variations: it widens the field and hands a short list
+back here.
+
 For each:
 
 ```

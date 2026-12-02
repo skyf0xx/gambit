@@ -14,6 +14,9 @@ export interface CalendarDate {
   /** YYYY-MM-DD */
   date: string;
   summary: string;
+  /** A repeating task: every n days from `date`, until the day given. */
+  every?: number;
+  until?: string;
 }
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
@@ -22,8 +25,8 @@ const isoDate = (d: unknown): d is string => typeof d === 'string' && ISO.test(d
 /** Every date in the goal that is still open, soonest first. */
 export function goalDates(goal: Goal): CalendarDate[] {
   const out: CalendarDate[] = [];
-  const add = (path: string, date: unknown, summary: string) => {
-    if (isoDate(date)) out.push({ path, date, summary });
+  const add = (path: string, date: unknown, summary: string, repeat?: { every: number; until?: string }) => {
+    if (isoDate(date)) out.push({ path, date, summary, ...repeat });
   };
   add('deadline', goal.deadline, t('settings.ics.deadline', { text: goal.goal }));
   goal.plan?.linesOfOperation?.forEach((l, li) =>
@@ -31,6 +34,8 @@ export function goalDates(goal: Goal): CalendarDate[] {
       const path = `plan.linesOfOperation.${li}.nextActions.${ai}`;
       if (a.status !== 'pending') return;
       if (a.if && 'event' in a.if && !a.if.happened) add(path, a.if.by, t('settings.ics.check', { text: a.if.event }));
+      // A repeating task is one recurring event from its first day.
+      else if (a.every) add(path, a.when, a.action, { every: a.every, until: a.until });
       else if (taskState(a, goal.plan, today()) !== 'waiting') add(path, a.when, a.action);
     }),
   );
@@ -84,6 +89,7 @@ export function goalToIcs(goal: Goal, goalId: string, now: Date = new Date()): s
       `DTSTART;VALUE=DATE:${compact(d.date)}`,
       `DTEND;VALUE=DATE:${compact(nextDay(d.date))}`,
       `SUMMARY:${escapeText(d.summary)}`,
+      ...(d.every ? [`RRULE:FREQ=DAILY;INTERVAL=${d.every}${d.until ? `;UNTIL=${compact(d.until)}` : ''}`] : []),
       'END:VEVENT',
     );
   }

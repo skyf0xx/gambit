@@ -27,7 +27,7 @@ The fast path for a casually reported completion. Use it instead of the full seq
    Marking "[label/action]" done in [line label]. Right?
    ```
    On a correction, use the corrected target.
-3. **Call `set_status`** with the dotted path to that one entry (e.g. `plan.linesOfOperation.0.nextActions.2`) and the new status: `done`, `dropped`, or back to `pending`. A `proposed` action the user keeps goes to `pending`; one they toss goes to `dropped`. It touches only that field and never rebuilds the graph. The code stamps `doneOn` itself.
+3. **Call `set_status`** with the dotted path to that one entry (e.g. `plan.linesOfOperation.0.nextActions.2`) and the new status: `done`, `dropped`, or back to `pending`. A `proposed` action the user keeps goes to `pending`; one they toss goes to `dropped`. It touches only that field and never rebuilds the graph. The code stamps `doneOn` itself. A repeating task (`every`) ticked `done` records today against its current occurrence and stays `pending` until it comes round again; `pending` takes today's tick back.
 4. **Check whether the line just closed**: every `nextActions` entry is `done` or `dropped`, so every milestone is reached. If so, call `set_status` again to set the line's own `status` to `"done"`; it doesn't follow task completion by itself. Say the closure plainly and flag `strategy` as the next step. A closed line is a reason to reassess, not a focus. Don't run `strategy` yourself.
 5. If any `set_status` returns `{ ok: false, errors }`, fix and retry before ending the turn.
 6. **Name the next step**: the next `pending` item in that line, or `strategy` if the line closed (status.md says what to do when that empties the top-move card).
@@ -140,7 +140,27 @@ nothing forks, use the fork every plan has: no measurable progress by a date, th
 rethink the approach. Read with read_skill_file('plan', 'links.md') before writing any
 link, escalation or fork; it holds the tests a write is refused on.
 
-### 6b. Reality-Check the Sequence
+### 6b. Repeating Moves
+
+A move that comes round on a rhythm (a habit, a training session, a weekly review, a
+monthly report) is one task with `every: n` (days: 1 daily, 7 weekly, 14 fortnightly),
+never several copies of it. Its `when` is the first day it comes round; `until` is its
+last day, for a block with an end (a twelve-week program). Ticking it records that day
+and it comes round again, so it stays `pending`; the page shows how often, when it's
+next due, and the streak.
+
+- Size the rhythm to `capacity`: three runs a week is `every: 2`, not `every: 1`.
+- A repeating task is a routine, never a fork or an escalation: no `if`, no `level`.
+- A milestone, or a move's `after`, can point at one only if it has `until`: a routine
+  with no end never finishes. Reach the milestone with a one-off check instead ("Run
+  10k without stopping").
+- A pack skill hands its moves over as a `FOR PLAN` block, with its decision or
+  experiment on the goal. A line with `every` is one repeating task (`when` its first
+  day, `until` if it gives one), the session's detail in `detail`. A line with `no
+  reply in n days` is an escalation of the message above it. Its check is a one-off
+  move by that date. Put them on their own line of operation, or on the line they serve.
+
+### 6c. Reality-Check the Sequence
 
 You know the dependencies. The user knows what's feasible for them this week. Ask before
 committing the plan, as a `confirm` reply: is #1 doable by its date, is anything here

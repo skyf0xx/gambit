@@ -1,11 +1,11 @@
 ---
 name: negotiate
-description: Use before a conversation where you need someone's agreement — a council, a landlord, a sponsor, a platform, a collaborator, a rival organiser. Preps interests on both sides, your walk-away alternative (BATNA), the zone where a deal exists, concessions ranked by cost, and the traps. Two-way, unlike comms, which prepares outward broadcast. Writes each conversation's prep to the goal's prep key, then its outcome once it has happened.
+description: Use before a conversation where you need someone's agreement — a council, a landlord, a sponsor, a platform, a collaborator, a rival organiser, an investor with a term sheet or a SAFE. Preps interests on both sides, your walk-away alternative (BATNA), the zone where a deal exists, concessions ranked by cost, and the traps. Two-way, unlike comms, which prepares outward broadcast. Writes each conversation's prep to the goal's prep key, then its outcome once it has happened.
 display: decision-callout
 writes: prep, log
 requires: goal
 phase: run
-next: plan, comms, review
+next: plan, comms, review, recon
 ---
 
 # Skill: negotiate
@@ -48,6 +48,12 @@ counterparty appears in the `stakeholders` array, pull their recorded interest r
 re-deriving it. If this talk is a message the plan escalates from, the escalation that
 follows it is part of the user's BATNA: name it, and use it as leverage only if the user is ready to
 climb.
+
+When the talk is with an investor over a term sheet, a SAFE or a convertible note, read
+with read_skill_file('negotiate', 'term-sheet.md') before step 2, and work the
+document clause by clause into the steps below. Gambit isn't a lawyer: say once, plainly,
+that a startup lawyer reviews any term sheet before it's signed, and that review goes on
+the plan before the signing date.
 
 ### 2. Define What You Actually Need
 

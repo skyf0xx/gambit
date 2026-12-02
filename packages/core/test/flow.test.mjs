@@ -57,7 +57,9 @@ test('canLoad holds a pack skill back from a goal not marked with its pack', () 
   assert.match(r.error, /business pack.*load intake to add "business" to domains/);
   assert.equal(canLoad(pricing, { ...defined, domains: ['business'] }).ok, true);
   assert.match(canLoad(pricing, stubGoal('g')).error, /not defined yet/);
-  assert.match(skillFlow('x', { phase: 'run', pack: 'cooking' }).errors[0], /^pack: must be one of business/);
+  // Any folder name is a pack; core only checks the name's shape.
+  assert.deepEqual(skillFlow('x', { phase: 'run', pack: 'cooking' }).errors, []);
+  assert.match(skillFlow('x', { phase: 'run', pack: 'Cooking!' }).errors[0], /^pack: a pack name/);
   assert.match(skillFlow('x', { phase: 'run', pack: 'business', requires: 'any' }).errors[0], /requires: goal/);
   assert.equal('pack' in skillFlow('x', { phase: 'run' }), false);
 });

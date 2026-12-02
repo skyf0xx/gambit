@@ -105,3 +105,12 @@ export function byDate(d: string | null | undefined, now = new Date()): string {
   if (days > 1 && days < 7) return t('dates.inDays', { count: days });
   return pencilDate(d, now);
 }
+
+/** A repeating task's interval in words: "daily", "weekly", "every 2
+ * weeks", "every 3 days". */
+export function everyText(days: number): string {
+  if (days === 1) return t('dates.daily');
+  if (days === 7) return t('dates.weekly');
+  if (days % 7 === 0) return t('dates.everyWeeks', { count: days / 7 });
+  return t('dates.everyDays', { count: days });
+}

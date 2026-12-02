@@ -5,5 +5,9 @@
   "weeksLeft": { "one": "{count} week left", "other": "{count} weeks left" },
   "today": "today",
   "tomorrow": "tomorrow",
-  "inDays": { "one": "in {count} day", "other": "in {count} days" }
+  "inDays": { "one": "in {count} day", "other": "in {count} days" },
+  "daily": "daily",
+  "weekly": "weekly",
+  "everyWeeks": { "one": "every week", "other": "every {count} weeks" },
+  "everyDays": { "one": "every day", "other": "every {count} days" }
 }

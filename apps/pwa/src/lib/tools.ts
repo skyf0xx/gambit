@@ -4,7 +4,8 @@ import { writeSection, appendLog, setStatus, remember, forget, canLoad, canWrite
 import { applyOp, readRecord } from './goals';
 import { db } from './db';
 import { today } from './dates';
-import { getSkillStore, skillText, skillFile, skillFlows, skillShapes, flowOf, elicitationMethods } from './skills';
+import { getSkillStore, skillText, skillFile, skillFlows, skillShapes, flowOf, elicitationMethods, DIRECTIONS, type Direction, brainstormTechniques, GOOD_FOR, type GoodFor, packs } from './skills';
+import { PICKERS } from './picker';
 import { t } from './i18n';
 
 export interface ToolContext {
@@ -58,8 +59,19 @@ export const replySchema = z.object({
   bottomLine: z.string().min(1).max(120).describe('What you need from the user now, or your one recommended next move. One sentence, with no label in front (the page adds one).'),
   kind: z.enum(REPLY_KINDS).describe('question: you need a fact only they have. decision: they must make a call. confirm: you want a yes before writing. fyi: nothing needed, here is the next move.'),
   options: z.array(z.string().min(1).max(40)).max(5).optional().describe('Up to 5 short answers the user can tap instead of typing, recommended one first. Omit for an open question.'),
+  picker: z.enum(PICKERS).optional().describe('Only while elicit (methods) or brainstorm (techniques) shows its menu: adds a "See all strategies" link that opens the whole catalog, so the user can tick their own. Their picks arrive as their next message.'),
 }).refine((r) => replyWords(r) <= REPLY_MAX_WORDS, { message: `The reply runs past ${REPLY_MAX_WORDS} words in all. Cut it: one point, one ask.` });
 export type Reply = z.infer<typeof replySchema>;
+
+/** Core checks a pack name's shape; only the app knows which packs it
+ * bundles, so a domains write naming any other is refused here. */
+export function unknownPacks(key: string, value: unknown) {
+  if (key !== 'domains' || !Array.isArray(value)) return null;
+  const unknown = value.filter((v) => typeof v === 'string' && !(v in packs));
+  return unknown.length
+    ? { ok: false as const, errors: [{ path: 'domains', message: `no pack named ${unknown.map((u) => `"${u}"`).join(', ')}; the packs are ${Object.keys(packs).sort().join(', ')}` }] }
+    : null;
+}
 
 export function makeTools(ctx: ToolContext) {
   return {
@@ -129,9 +141,9 @@ export function makeTools(ctx: ToolContext) {
       inputSchema: z.object({
         key: z.enum(WRITABLE_KEYS as [string, ...string[]]),
         // Array items need a concrete type: Gemini rejects an array schema without `items`.
-        value: z.union([z.string(), z.number(), z.boolean(), z.null(), z.array(z.union([z.string(), z.record(z.any())])), z.record(z.any())]).describe('The complete new value for the key, matching the section shapes in the system prompt.'),
+        value: z.union([z.string(), z.number(), z.boolean(), z.null(), z.array(z.union([z.string(), z.looseObject({})])), z.looseObject({})]).describe('The complete new value for the key, matching the section shapes in the system prompt.'),
       }),
-      execute: async ({ key, value }) => (await gate(ctx.session, key, 'write_section')) ?? result(await applyOp(ctx.goalId, (g) => writeSection(g, key, value, new Date().toISOString(), today()) as never)),
+      execute: async ({ key, value }) => (await gate(ctx.session, key, 'write_section')) ?? unknownPacks(key, value) ?? result(await applyOp(ctx.goalId, (g) => writeSection(g, key, value, new Date().toISOString(), today()) as never)),
     }),
     append_log: tool({
       description: `Append one entry to the log, the only append-only key: what happened or what the user decided in this exchange, in ${LOG_NOTES_MAX} notes at most. Never restate the situation; a note that repeats a recent entry is refused. date defaults to today.`,
@@ -189,14 +201,29 @@ export function makeTools(ctx: ToolContext) {
     elicitation_methods: tool({
       description: 'Serve the elicitation method catalog used by the elicit skill.',
       inputSchema: z.object({
-        command: z.enum(['categories', 'list', 'show', 'random']),
-        categories: z.array(z.string()).optional(),
-        names: z.array(z.string()).optional(),
-        n: z.number().optional(),
-        exclude: z.array(z.string()).optional(),
-        all: z.boolean().optional(),
+        command: z.enum(['directions', 'list', 'show', 'random']),
+        directions: z.array(z.enum(Object.keys(DIRECTIONS) as [Direction, ...Direction[]])).optional().describe('Narrow list or random to these directions.'),
+        tier: z.enum(['core', 'more']).optional().describe('core is the recommended index; more holds the rest.'),
+        names: z.array(z.string()).optional().describe('For show: method names, aliases or numbers.'),
+        n: z.number().int().min(1).max(10).optional(),
+        exclude: z.array(z.string()).optional().describe('For random: names or numbers already offered.'),
+        all: z.boolean().optional().describe('For list: the whole catalog, only when the user asks to see everything.'),
       }),
       execute: async (args) => elicitationMethods(args),
+    }),
+    brainstorm_techniques: tool({
+      description: 'Serve the brainstorming technique library used by the brainstorm skill.',
+      inputSchema: z.object({
+        command: z.enum(['categories', 'list', 'show', 'random']),
+        categories: z.array(z.string()).optional().describe('Narrow list or random to these categories.'),
+        goodFor: z.array(z.enum(Object.keys(GOOD_FOR) as [GoodFor, ...GoodFor[]])).optional().describe('Narrow list or random to techniques good for these.'),
+        audience: z.enum(['solo', 'group']).optional().describe('solo leaves out techniques that need several people.'),
+        playful: z.boolean().optional().describe('false leaves out the playful ones.'),
+        names: z.array(z.string()).optional().describe('For show: technique names or numbers.'),
+        n: z.number().int().min(1).max(10).optional(),
+        exclude: z.array(z.string()).optional().describe('For random: names or numbers already offered or run.'),
+      }),
+      execute: async (args) => brainstormTechniques(args),
     }),
   };
 }
@@ -215,6 +242,7 @@ export function toolLabel(name: string, input: unknown): string {
     case 'web_search': return i.query ? t('tools.searched', { query: i.query }) : t('tools.webSearch');
     case 'get_goal': return t('tools.getGoal');
     case 'elicitation_methods': return t('tools.methods');
+    case 'brainstorm_techniques': return t('tools.techniques');
     case 'route_updates': return t('tools.routeUpdates');
     default: return name;
   }

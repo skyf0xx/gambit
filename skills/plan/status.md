@@ -4,7 +4,7 @@ Read from `plan` Mode 0 after a flip, when the state block lists overdue moves, 
 message sent, a reply, an escalation come due or a fork to check. These are the full
 rules.
 
-**Overdue moves.** When the state block lists moves past their `when` date, don't replan. Ask about each in one line: "[move], due [date]. Done, a new date, or drop it?" Done and dropped go through `set_status`. A new date is a `plan` write that changes only that move's `when` (YYYY-MM-DD). With three or more overdue on one line, or one move slipped twice, the plan is stale: say so and use Mode 1.
+**Overdue moves.** When the state block lists moves past their `when` date, don't replan. Ask about each in one line: "[move], due [date]. Done, a new date, or drop it?" Done and dropped go through `set_status`. A new date is a `plan` write that changes only that move's `when` (YYYY-MM-DD). With three or more overdue on one line, or one move slipped twice, the plan is stale: say so and use Mode 1. A repeating task (`every`) is overdue only for its current occurrence: ask whether it happened; if not, let it go, since it comes round again. Change its `every` or `when` only when the rhythm itself changes, and if it keeps being missed, the rhythm is too ambitious: resize it against `capacity`.
 
 **Messages, escalations and forks.** The same quick path covers linked tasks:
 

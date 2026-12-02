@@ -1,5 +1,6 @@
 import guidedMd from '../../../../skills/_shared/GUIDED.md?raw';
 import methodsCsv from '../../vendor/BMAD/methods.csv?raw';
+import brainCsv from '../../vendor/BMAD/brain-methods.csv?raw';
 import { skillFlow, type SkillFlow } from '@gambit/core';
 import { pageGlossary } from './glossary';
 import { LOCALES, locale } from './i18n';
@@ -23,11 +24,22 @@ export const domainPackOf: Record<string, string> = Object.fromEntries(
   Object.keys(domainGlob).map((k) => k.slice(k.lastIndexOf('/domain-skills/') + '/domain-skills/'.length).split('/')).map(([pack, skill]) => [skill, pack]),
 );
 /** PWA-native skills ship with the app. */
-/** Each domain pack's one-line description, from domain-skills/<pack>/PACK.md:
- * what the skill index shows of a pack the goal isn't marked with. */
-export const packDescriptions: Record<string, string> = Object.fromEntries(
-  Object.entries(packGlobInfo).map(([k, v]) => [k.split('/').at(-2)!, parseFrontmatter(v).meta.description ?? '']),
+/** Every domain pack the app bundles, from domain-skills/<pack>/PACK.md:
+ * the folder is the pack. `description` is what the skill index shows of a
+ * pack the goal isn't marked with; `carries` is intake's test for which
+ * goals carry it. Adding a pack is adding its folder: nothing else lists it. */
+export const packs: Record<string, { description: string; carries: string }> = Object.fromEntries(
+  Object.entries(packGlobInfo).map(([k, v]) => {
+    const { meta } = parseFrontmatter(v);
+    return [k.split('/').at(-2)!, { description: meta.description ?? '', carries: meta.carries ?? '' }];
+  }),
 );
+export const packDescriptions: Record<string, string> = Object.fromEntries(Object.entries(packs).map(([p, x]) => [p, x.description]));
+
+/** intake's text names each pack and when a goal carries it, filled in
+ * from the bundled packs where intake says {{packs}}. */
+const withPacks = (md: string) =>
+  md.replace('{{packs}}', Object.entries(packs).sort(([a], [b]) => a.localeCompare(b)).map(([p, x]) => `- **${p}**: ${x.carries}`).join('\n\n'));
 export const nativeFiles: Record<string, string> = Object.fromEntries(Object.entries(nativeGlob).map(([k, v]) => [rel(k), v]));
 
 export function parseFrontmatter(md: string): { meta: Record<string, string>; body: string } {
@@ -51,6 +63,7 @@ let cache: SkillStore | null = null;
 
 export function buildStore(packFiles: Record<string, string>, version: string): SkillStore {
   const files = { ...packFiles, ...nativeFiles };
+  if (files['skills/intake/SKILL.md']) files['skills/intake/SKILL.md'] = withPacks(files['skills/intake/SKILL.md']);
   const index = Object.keys(files)
     .filter((p) => /^skills\/[^/_][^/]*\/SKILL\.md$/.test(p))
     .map((p) => {
@@ -86,9 +99,23 @@ export function skillFile(store: SkillStore, skill: string, path: string): strin
 
 // ---- Elicitation method catalog (ported BMAD data; owns no schema key) ----
 
-export interface Method { num: number; category: string; name: string; description: string; pattern: string }
+/** What a push does to the draft (BMAD v7's directions), in menu order. */
+export const DIRECTIONS = {
+  wrong: 'Find what is wrong',
+  missing: 'Find what is missing',
+  premise: 'Challenge the premise',
+  simplify: 'Simplify or re-pitch',
+  future: 'Stress against the future',
+  'other-side': 'Argue the other side',
+} as const;
+export type Direction = keyof typeof DIRECTIONS;
 
-function parseCsvLine(line: string): string[] {
+/** `form` is the shape a method's output takes; `tier` core is the
+ * recommended index, more is kept so a method asked for by name resolves;
+ * `aliases` are earlier names a request may still use. */
+export interface Method { num: number; direction: Direction; name: string; description: string; form: string; tier: 'core' | 'more'; aliases: string[] }
+
+export function parseCsvLine(line: string): string[] {
   const out: string[] = [];
   let cur = '';
   let q = false;
@@ -104,43 +131,127 @@ function parseCsvLine(line: string): string[] {
 }
 
 export function parseMethods(csv: string): Method[] {
-  return csv.trim().split('\n').slice(1).filter(Boolean).map((l) => {
-    const [num, category, name, description, pattern] = parseCsvLine(l);
-    return { num: Number(num), category, name, description, pattern };
+  return csv.trim().split(/\r?\n/).slice(1).filter(Boolean).map((l) => {
+    const [num, direction, name, description, form, tier, aliases = ''] = parseCsvLine(l);
+    if (!(direction in DIRECTIONS)) throw new Error(`${name}: direction "${direction}" is not one of ${Object.keys(DIRECTIONS).join('/')}`);
+    return {
+      num: Number(num), direction: direction as Direction, name, description, form,
+      tier: tier === 'more' ? 'more' : 'core',
+      aliases: aliases.split(';').map((a) => a.trim()).filter(Boolean),
+    };
   });
 }
 
 export const methods = parseMethods(methodsCsv);
 
-export function elicitationMethods(args: { command: string; categories?: string[]; names?: string[]; n?: number; exclude?: string[]; all?: boolean }) {
-  const short = (m: Method) => `${m.num}. ${m.name} — ${m.description}`;
+/** A method by number, name or one of its aliases, case-insensitive. */
+export function findMethod(key: string, from: Method[] = methods): Method | undefined {
+  const k = key.trim().toLowerCase();
+  return from.find((m) => String(m.num) === k || m.name.toLowerCase() === k || m.aliases.some((a) => a.toLowerCase() === k));
+}
+
+/** Draw n with as many directions as possible: one per direction, round-robin. */
+function spreadSample<T>(pool: T[], n: number, key: (x: T) => string): T[] {
+  const shuffle = <U>(a: U[]) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const by = new Map<string, T[]>();
+  for (const x of pool) by.set(key(x), [...(by.get(key(x)) ?? []), x]);
+  let buckets = shuffle([...by.values()].map(shuffle));
+  const out: T[] = [];
+  while (buckets.length && out.length < n) {
+    for (const b of buckets) { if (out.length >= n) break; out.push(b.pop()!); }
+    buckets = buckets.filter((b) => b.length);
+  }
+  return out;
+}
+
+export function elicitationMethods(args: { command: string; directions?: string[]; tier?: string; names?: string[]; n?: number; exclude?: string[]; all?: boolean }) {
+  const short = (m: Method) => `${m.num}. ${m.name} [${m.direction}${m.tier === 'more' ? ', more' : ''}] — ${m.description}`;
+  const narrow = (from: Method[]) => from
+    .filter((m) => !args.directions?.length || args.directions.includes(m.direction))
+    .filter((m) => !args.tier || m.tier === args.tier);
+  switch (args.command) {
+    case 'directions':
+      return Object.entries(DIRECTIONS).map(([direction, label]) => ({
+        direction, label,
+        core: methods.filter((m) => m.direction === direction && m.tier === 'core').length,
+        more: methods.filter((m) => m.direction === direction && m.tier === 'more').length,
+      }));
+    case 'list':
+      if (!args.all && !args.directions?.length && !args.tier) return { error: 'list needs directions, a tier, or all: true' };
+      return (args.all ? methods : narrow(methods)).map(short);
+    case 'show': {
+      const found = (args.names ?? []).map((n) => findMethod(n) ?? n);
+      const missing = found.filter((f): f is string => typeof f === 'string');
+      const rows = found.filter((f): f is Method => typeof f !== 'string').map((m) => ({ ...m, directionLabel: DIRECTIONS[m.direction] }));
+      return missing.length ? { methods: rows, notFound: missing } : rows;
+    }
+    case 'random': {
+      const skip = new Set((args.exclude ?? []).map((e) => findMethod(e)?.num));
+      return spreadSample(narrow(methods).filter((m) => !skip.has(m.num)), args.n ?? 5, (m) => m.direction).map(short);
+    }
+    default:
+      return { error: 'command must be directions, list, show or random' };
+  }
+}
+
+// ---- Brainstorming technique library (ported BMAD data; owns no schema key) ----
+
+/** What a technique is good for, as the brainstorm skill reads the tag. */
+export const GOOD_FOR = {
+  strategy: 'where to push and how to win',
+  planning: 'turning a direction into steps',
+  unstuck: 'breaking a stall when ideas dry up',
+  diagnosis: 'finding why something is not working',
+  personal: 'what the user wants and can live with',
+  novel: 'ideas nobody has tried',
+  feature: 'a new offer, product or feature',
+} as const;
+export type GoodFor = keyof typeof GOOD_FOR;
+
+/** `provenance`: classic (well-known), signature (BMAD's own) or playful;
+ * `audience`: solo, group (needs several people) or either. */
+export interface Technique { num: number; category: string; name: string; description: string; provenance: string; goodFor: GoodFor[]; audience: 'solo' | 'group' | 'either' }
+
+export function parseTechniques(csv: string): Technique[] {
+  return csv.trim().split(/\r?\n/).slice(1).filter(Boolean).map((l, i) => {
+    const [category, name, description, , provenance, goodFor, audience] = parseCsvLine(l);
+    return {
+      num: i + 1, category, name, description, provenance,
+      goodFor: goodFor.split('|').filter((g): g is GoodFor => g in GOOD_FOR),
+      audience: audience === 'solo' || audience === 'group' ? audience : 'either',
+    };
+  });
+}
+
+export const techniques = parseTechniques(brainCsv);
+
+export function brainstormTechniques(args: { command: string; categories?: string[]; goodFor?: string[]; audience?: string; playful?: boolean; names?: string[]; n?: number; exclude?: string[] }) {
+  const short = (t: Technique) => `${t.num}. ${t.name} [${t.category}; ${t.goodFor.join('/')}${t.audience !== 'either' ? `; ${t.audience}` : ''}] — ${t.description}`;
+  const find = (k: string) => { const s = k.trim().toLowerCase(); return techniques.find((t) => String(t.num) === s || t.name.toLowerCase() === s); };
+  const narrow = (from: Technique[]) => from
+    .filter((t) => !args.categories?.length || args.categories.includes(t.category))
+    .filter((t) => !args.goodFor?.length || t.goodFor.some((g) => args.goodFor!.includes(g)))
+    // A solo user can't run a group technique; a group can run any.
+    .filter((t) => args.audience !== 'solo' || t.audience !== 'group')
+    .filter((t) => args.playful !== false || t.provenance !== 'playful');
   switch (args.command) {
     case 'categories': {
       const counts: Record<string, number> = {};
-      for (const m of methods) counts[m.category] = (counts[m.category] ?? 0) + 1;
-      return counts;
+      for (const t of techniques) counts[t.category] = (counts[t.category] ?? 0) + 1;
+      return { categories: counts, goodFor: GOOD_FOR };
     }
-    case 'list': {
-      const cats = args.all ? null : new Set(args.categories ?? []);
-      return methods.filter((m) => !cats || cats.has(m.category)).map(short);
-    }
+    case 'list':
+      if (!args.categories?.length && !args.goodFor?.length) return { error: 'list needs categories or goodFor; the library is too large to list whole' };
+      return narrow(techniques).map(short);
     case 'show': {
-      const want = new Set((args.names ?? []).map((s) => s.toLowerCase()));
-      return methods.filter((m) => want.has(m.name.toLowerCase()) || want.has(String(m.num))).map((m) => ({ ...m }));
+      const found = (args.names ?? []).map((n) => find(n) ?? n);
+      const missing = found.filter((f): f is string => typeof f === 'string');
+      const rows = found.filter((f): f is Technique => typeof f !== 'string');
+      return missing.length ? { techniques: rows, notFound: missing } : rows;
     }
     case 'random': {
-      const ex = new Set((args.exclude ?? []).map((s) => s.toLowerCase()));
-      const pool = methods.filter((m) => !ex.has(m.name.toLowerCase()) && !ex.has(String(m.num)));
-      const byCat = new Map<string, Method[]>();
-      for (const m of pool) byCat.set(m.category, [...(byCat.get(m.category) ?? []), m]);
-      const picks: Method[] = [];
-      const cats = [...byCat.keys()].sort(() => Math.random() - 0.5);
-      for (let i = 0; picks.length < (args.n ?? 5) && cats.length && i < 50; i++) {
-        const list = byCat.get(cats[i % cats.length])!;
-        const m = list.splice(Math.floor(Math.random() * list.length), 1)[0];
-        if (m) picks.push(m);
-      }
-      return picks.map(short);
+      const skip = new Set((args.exclude ?? []).map((e) => find(e)?.num));
+      return spreadSample(narrow(techniques).filter((t) => !skip.has(t.num)), args.n ?? 3, (t) => t.category).map(short);
     }
     default:
       return { error: 'command must be categories, list, show or random' };
@@ -163,7 +274,7 @@ export const KEY_SHAPES: Record<string, string> = {
   people: `people: [{name: S, status: confirmed|tentative|lead, doing: M, detail?}] — anyone the user deals with directly; writing someone here takes them off stakeholders`,
   domains: `domains: [business|activism] — the domain packs this goal draws on; empty for a goal of no listed kind. Not shown on the page.`,
   posture: `posture: null | {current: {level: int ≥1, label: S}, levels: [{level, label: S, meaning?: M}], triggers: [M] ≤10, lastReviewed: date}`,
-  plan: `plan: {linesOfOperation: [{label: S, focus?: true (the one line holding the Schwerpunkt; at most one), criticalPath: [{id: short-id, label: S (a milestone: a point the line passes, not a task), detail?, after: [task ids] ≥1 (the tasks that reach it; the page draws a line under them and writes the milestone beneath)}] ≤6 (no status: a milestone is reached once every task in its after is done or dropped, at least one done, and un-reached if one is unticked; ids shared with the tasks, so a task may list a milestone's id in its after and waits until it is reached), nextActions: [{id?: short-id (lower-case, digits, dashes; give one to any task another points at), action: M (a plain todo), who: S, when?: date (due by), status, doneOn?: date (stamped for you when it is done; keep it as is; for a message, the day it went out), detail?: D (required when proposed: why this, why now), after?: [id] ≤3 (tasks it waits on), if?: {noReply: id, days: int 1-90} (an escalation: due when that message went out and got no reply in days) | {event: ≤8 words (a fact outside the user's control, no leading "if"), by?: date (when to check), happened?: true} (a fork: a move made only if the event happens, never one the plan makes anyway; the page shows "if [event] then [move]", so the move never restates its condition and the event never says "by then"), to?: S (a message's recipient: a people or stakeholders name, verbatim, never the user), level?: interests|rights|power (an escalation's step: ask, formal channels, go public; never lower than the message it follows), replied?: date (they answered), reply?: M (what they said)}] ≤10, status?: on_schedule|at_risk|blocked|done, blocker?: M}]} (at least 1 line; the focus line, else the first, needs at least one task with if); a next action's status = pending|done|dropped, or proposed (a move you suggest that the user hasn't agreed to yet; they keep or toss it)`,
+  plan: `plan: {linesOfOperation: [{label: S, focus?: true (the one line holding the Schwerpunkt; at most one), criticalPath: [{id: short-id, label: S (a milestone: a point the line passes, not a task), detail?, after: [task ids] ≥1 (the tasks that reach it; the page draws a line under them and writes the milestone beneath)}] ≤6 (no status: a milestone is reached once every task in its after is done or dropped, at least one done, and un-reached if one is unticked; ids shared with the tasks, so a task may list a milestone's id in its after and waits until it is reached), nextActions: [{id?: short-id (lower-case, digits, dashes; give one to any task another points at), action: M (a plain todo), who: S, when?: date (due by), status, doneOn?: date (stamped for you when it is done; keep it as is; for a message, the day it went out), detail?: D (required when proposed: why this, why now), after?: [id] ≤3 (tasks it waits on), if?: {noReply: id, days: int 1-90} (an escalation: due when that message went out and got no reply in days) | {event: ≤8 words (a fact outside the user's control, no leading "if"), by?: date (when to check), happened?: true} (a fork: a move made only if the event happens, never one the plan makes anyway; the page shows "if [event] then [move]", so the move never restates its condition and the event never says "by then"), to?: S (a message's recipient: a people or stakeholders name, verbatim, never the user), level?: interests|rights|power (an escalation's step: ask, formal channels, go public; never lower than the message it follows), replied?: date (they answered), reply?: M (what they said), every?: int 1-31 (a repeating task: comes round every n days, 1 daily, 7 weekly; when is its first day; never with if or level), until?: date (its last day; needed before a milestone or an after can point at it), doneDates?: [date] (the days it was ticked, stamped for you; keep as is)}] ≤10, status?: on_schedule|at_risk|blocked|done, blocker?: M}]} (at least 1 line; the focus line, else the first, needs at least one task with if); a next action's status = pending|done|dropped, or proposed (a move you suggest that the user hasn't agreed to yet; they keep or toss it)`,
   systemsNotes: `systemsNotes: null | {schwerpunkt: M, rationale?: M, confidence: high|moderate|low, topFindings: [{label: M, detail?, items?}] ≤5, lastReviewed: date}`,
   riskNotes: `riskNotes: [{item: M, detail?: M, source: threat|premortem|backfire, accepted: boolean, dependsOn?: S (a people or stakeholders name, verbatim)}]`,
   criteriaStatus: `criteriaStatus: [{text ≤120, kind, lineOfOperation?, status: met|on_track|at_risk|stalled|regressing, detail?}]`,
@@ -211,7 +322,7 @@ The skill index below lists every skill. When one applies, call load_skill(name)
 - Only the active skill writes, and only the keys it declares; the state block below names them. To write another key, load the skill that writes it. A user reporting a next action done, blocked or dropped goes to \`plan\`.
 - A skill that writes shows the user its read as a confirm reply and writes after they answer, so never in the turn it was loaded. Status flips and log entries are the exception.
 - A skill that needs a defined goal won't load on a stub; \`intake\` defines it.
-- \`elicit\` runs inside the active skill: it pressure-tests that skill's work, then finish_skill hands back to it.
+- \`elicit\` and \`brainstorm\` run inside the active skill: elicit pressure-tests that skill's work, brainstorm widens the field of ideas before it narrows; finish_skill hands back to it.
 - When the user brings several updates at once, load \`sitrep\`: it routes each to its skill with route_updates, and once they confirm, the state block lists the routed updates to load and write in that turn.
 - When a skill's work is done and nothing follows, call finish_skill. To move on, load the next skill.
 - Every goal moves through one method, in order: define, understand, direct, develop, plan, stress, then run and loop back to direct. Each skill belongs to one phase, and each phase asks only what the goal calls for. The state block names where the goal sits.

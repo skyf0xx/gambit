@@ -20,8 +20,8 @@ system prompt — the app's runtime instructions to the model live in
 apps/pwa/            the app — Vite + React + Dexie
   src/lib/           storage, agent loop, tools, providers, skills bundling
   src/components/    chat, dashboard (driven by packages/core's display registry), settings
-  skills/            PWA-native skills: intake, elicit
-  vendor/BMAD/       vendored elicitation method catalog (methods.csv, LICENSE, ATTRIBUTION.md)
+  skills/            PWA-native skills: intake, elicit, brainstorm
+  vendor/BMAD/       vendored BMAD catalogs (methods.csv, brain-methods.csv, LICENSE, ATTRIBUTION.md)
 
 packages/core/        shared logic, framework-agnostic
   src/schema.mjs      the Zod schema (goalSchema) — authoritative contract
@@ -81,8 +81,8 @@ execution sequence, grouped by what kind of move it makes.
 | Skill | Purpose |
 |---|---|
 | `stakeholders` | map power and interests of third parties; find the movable middle |
-| `negotiate` | prep a two-way conversation — interests, BATNA, ZOPA, concessions — one `prep` entry per counterpart, then a debrief that records the outcome |
-| `comms` | frame and sharpen outward communication |
+| `negotiate` | prep a two-way conversation — interests, BATNA, ZOPA, concessions — one `prep` entry per counterpart, then a debrief that records the outcome; a term sheet or SAFE is read clause by clause first (`term-sheet.md`, Feld & Mendelson) |
+| `comms` | frame and sharpen outward communication; a selling message is framed by market awareness first (`awareness.md`, Schwartz) |
 
 **ASSESS**
 | Skill | Purpose |
@@ -112,7 +112,7 @@ gets every shape.
 
 | Pack | Skill | Purpose |
 |---|---|---|
-| `business` | `positioning` | who it's for, against what alternative, and why — Dunford |
+| `business` | `positioning` | who it's for, against what alternative, and why — Dunford; the switch interview for the job customers hire it for — Christensen, Moesta |
 | `business` | `pricing` | willingness to pay, leaders/fillers/killers, price and model — Ramanujam |
 | `business` | `distribution` | product-market fit check, then Bullseye channel tests — Ellis, Weinberg & Mares |
 | `activism` | `demands` | a problem cut to one winnable demand, a named target, and what counts as a win |
@@ -121,6 +121,13 @@ gets every shape.
 | `activism` | `organizing` | organizing over mobilizing: the chart, organic leaders, the one-to-one, structure tests |
 | `activism` | `message` | the core frame for the persuadable middle, and the messengers who carry it |
 | `activism` | `backfire` | the five ways outrage is dampened, a counter for each, and action preparation |
+| `work` | `jobsearch` | ranked target employers, insiders over postings, timed follow-ups as no-reply escalations — Dalton |
+| `work` | `career` | three different possible lives as `courses`, tested by small prototypes as `experiments` — Burnett & Evans, Ibarra |
+| `work` | `hiring` | a scorecard of outcomes, sourcing through people, four interviews, the call as a decision — Smart & Street |
+| `work` | `conversation` | a hard talk prepared as three conversations (what happened, feelings, identity) into a `prep` entry — Stone, Patton & Heen |
+| `health` | `training` | a program on a progression rule keyed to training age, weekly volume between the landmarks — Rippetoe & Kilgore, Israetel |
+| `health` | `habits` | a habit recipe: an anchor, a tiny behavior, a celebration, in a stable context — Fogg, Wood |
+| `health` | `practice` | practice at the edge of ability with a feedback source, or study built on retrieval and spacing — Ericsson, Brown, Roediger & McDaniel |
 
 The activism pack holds to nonviolent means, for any cause: its skills
 don't plan violence, threats, or the targeting of private people. Its
@@ -131,16 +138,72 @@ needs them.
 Pack skills own no key. Each writes into keys the core already has
 (`decisions`, `intel`, `experiments`, `courses`, `stakeholders`,
 `riskNotes`, `log`), keeping the other entries; `riskNotes` takes
-`source: backfire` beside `threat` and `premortem`. A new
-pack needs its name in `DOMAINS` (`packages/core/src/schema.mjs`) and a
-line in `intake`'s step 5 saying which goals carry it.
+`source: backfire` beside `threat` and `premortem`.
 
-`intake` and `elicit` (`apps/pwa/skills/`) are PWA-native: `intake` runs
-first-contact goal setup in place of a CLI's file-creation step, and
-`elicit` is the pressure-test-before-committing checkpoint other skills
-call. `elicit`'s method catalog (`apps/pwa/vendor/BMAD/methods.csv`) is
-vendored from [BMAD-METHOD](https://github.com/bmad-code-org/BMAD-METHOD) —
-attribution and license in the same directory.
+The health pack's skills design routines, and a routine lives in the plan
+as repeating tasks. They still don't write `plan`. Each records its design
+where it can be scored (`training` a `decisions` entry whose `reverseIf` is
+the stall rule; `habits` and `practice` an `experiments` entry with a pass
+line) and hands `plan` a `FOR PLAN` block: each session's rhythm, first day
+and end, and a one-off check. `plan` writes those as `every` tasks (its
+step 6b). The work pack hands moves over the same way: `jobsearch`'s
+follow-ups arrive as no-reply escalations of each email. `write_section` replaces the whole `plan` key, so a pack skill
+writing it would have to carry every plan rule (the focus line's fork,
+ids, milestone links, the task cap) and two skills would own one key.
+`review` appends one-off moves to an existing line; a routine reshapes the
+line, which is `plan`'s job. Each health skill also carries a safety line:
+pain, injury, a medical condition or disordered eating goes to a
+professional, and the skill doesn't program around it.
+
+A pack is its folder, and nothing else lists it. `PACK.md`'s frontmatter
+carries its `description` (what the index shows of an unmarked pack) and
+`carries` (the test for which goals carry it); the app reads both from the
+bundled folders (`packs`, `apps/pwa/src/lib/skills.ts`) and fills
+`intake`'s `{{packs}}` with each pack's test, so `intake` tags a goal from
+the packs that exist. Core holds no list: `domains` and a skill's `pack`
+need only a well-formed name (`PACK_NAME`), and the app refuses a `domains`
+write naming a pack it doesn't bundle (`unknownPacks`, `tools.ts`).
+`apps/pwa/test/packs.test.ts` holds every pack, present and future, to one
+contract: a `PACK.md` with both fields; each skill with valid flow fields,
+`requires: goal`, a `next`, Voice and Execution Sequence sections, a
+`## Source` section or reference files it reads, every reference file it
+names present and every one present read, and its own text within 8,000
+characters, its depth in reference files. Adding a pack is adding its
+folder; the contract test is the bar it has to meet.
+
+`intake`, `elicit` and `brainstorm` (`apps/pwa/skills/`) are PWA-native:
+`intake` runs first-contact goal setup in place of a CLI's file-creation
+step; `elicit` is the pressure-test-before-committing checkpoint other
+skills call; `brainstorm` is the divergent checkpoint that widens the field
+of ideas and narrows it to a short list (`options` calls it when it can't
+find two distinct courses). Both checkpoints write nothing. Their catalogs
+are vendored from [BMAD-METHOD](https://github.com/bmad-code-org/BMAD-METHOD)
+v7.1.0 — attribution, pinned version and license in `apps/pwa/vendor/BMAD/`:
+
+- `methods.csv`, served by the `elicitation_methods` tool: each method has
+  a `direction` (`wrong`, `missing`, `premise`, `simplify`, `future`,
+  `other-side`: what the push does to the draft), a `form` line (the shape
+  of its output), a `tier` (`core` is the index, `more` resolves by name)
+  and `aliases` (older names). Upstream rows written for software teams
+  are left out.
+- `brain-methods.csv`, served by the `brainstorm_techniques` tool,
+  verbatim: each technique has a category, `good_for` tags (`strategy`,
+  `planning`, `unstuck`, `diagnosis`, `personal`, `novel`, `feature`), an
+  `audience` (`solo`, `group`, `either`) and a provenance (`playful` ones
+  can be left out for a grave goal).
+
+Both tools refuse to list a whole catalog unasked, and draw random picks
+spread across directions or categories. The user browses a whole catalog
+on the page instead: a reply carrying `picker` (`methods` or `techniques`)
+adds a "See all strategies" link on its own line under its options, which
+opens `MethodPicker` (`apps/pwa/src/components/MethodPicker.tsx`, layout and
+message in `src/lib/picker.ts`): the whole catalog as one list to scroll,
+with no filters or search. The user ticks up to 3 methods, or up to 4 techniques
+(group ones included: with one user, the advisor takes the other seats;
+how the session runs is asked in chat), and the
+picks go to the chat as the user's own message, which the skill runs. The
+catalogs themselves stay in English on every locale; the page around them
+is translated.
 
 The set draws on several domains deliberately, and the divisions matter
 when extending it. Operational planning doctrine supplies `strategy`,
@@ -193,7 +256,7 @@ loop. Each skill declares its phase in its frontmatter (`phase:`).
 | 6 | `stress` | How does it fail, and what does it cost the user? | `threat`, `premortem`, `exposure` | a `threat` risk, if the goal rests on others or the plan escalates; an `exposure` entry, if a `power` escalation is still to go |
 | 7 | `run` | What happened, what now? | `sitrep`, `comms`, `negotiate`, `forecast`, `experiment`, `review`, `eval` | never: it loops back to `direct` on a review, a stale focus, or a branch taken |
 
-`onboard`, `brief` and `elicit` sit outside the cycle (`phase: any`).
+`onboard`, `brief`, `elicit` and `brainstorm` sit outside the cycle (`phase: any`).
 
 How much each phase asks scales with the goal, read from the goal itself
 rather than a size the user picks. A goal that rests on other people's
@@ -222,10 +285,10 @@ Each skill declares its place in the flow in its `SKILL.md` frontmatter:
 - `reads` — the keys its section is built from (the section is the first
   key in `writes`)
 - `checkpoint: true` — runs inside the active skill instead of replacing it
-  (`elicit`)
+  (`elicit`, `brainstorm`)
 - `phase` — its place in the method (`define`, `understand`, `direct`,
   `develop`, `plan`, `stress`, `run`), or `any` for a skill outside it
-- `pack` — a domain pack skill's pack (`DOMAINS`); it needs `requires: goal`
+- `pack` — a domain pack skill's pack (its folder under `domain-skills/`); it needs `requires: goal`
 
 The gates:
 
@@ -408,8 +471,24 @@ plain todo plus, optionally:
   word is a name. The reading-grade check can't catch a run-on or
   headline-speak line of short words, so these are rules of their own, on
   the write path only.
+- `every: n` (days, 1-31): a repeating task, a routine that comes round
+  every n days from `when`, its first day, until `until` if set. Ticking
+  it doesn't mark it done: `setStatus` records the day in `doneDates`
+  (newest 30 kept) and it stays `pending`; unticking takes that
+  occurrence's tick back, and the tick on its last occurrence before
+  `until` finishes it. `occurrenceOf` (`schema.mjs`) derives where it
+  stands: only the current occurrence counts, so a missed day is just
+  missed, never a pile of overdue copies. `dueOn` gives a task's due day
+  (a repeating task's next occurrence) and `streakOf` the occurrences kept
+  in a row. A repeating task is never a fork or an escalation (no `if`,
+  no `level`, and no escalation waits on one), needs `when`, and a
+  milestone or an `after` points at one only if it has `until`. The page
+  shows it ticked while its occurrence is done, with how often, when it's
+  next due and its streak; the calendar export writes it as one event with
+  an `RRULE`.
 
-`taskState` reads a task as `blocked`, `waiting` or `live`; only a live
+`taskState` reads a task as `blocked`, `waiting` or `live` (a repeating
+task reads `done` while its current occurrence is ticked); only a live
 task is a move to make now, so only a live one can be the top move, count
 as overdue, or go on the calendar. Links point at real tasks and never loop.
 A conditional task is a fork: its move is one the user wouldn't make
@@ -588,6 +667,13 @@ every goal write — same treatment, read them rather than duplicating them.
 - Root scripts: `npm run dev`, `build`, `preview`, `test`, `typecheck`,
   `check`. `npm run check` is what CI runs — it must pass after touching
   anything in `packages/core` or `apps/pwa`.
+- The routing check (`apps/pwa/eval/routing.eval.ts`) sends real goal
+  openings to a real model with the app's system prompt and checks which
+  skill loads first. It calls a paid API, so it isn't in `check`: run
+  `GAMBIT_EVAL_KEY=… npm run routing -w @gambit/pwa` (`GAMBIT_EVAL_PROVIDER`
+  google, anthropic, openai or custom; `GAMBIT_EVAL_MODEL`,
+  `GAMBIT_EVAL_BASE_URL`) after changing a skill's description, the
+  preamble or the index, and add a pack's openings when adding a pack.
 - Schema changes happen once, in `packages/core/src/schema.mjs` — every
   reader (the store, the dashboard, the agent tools) validates through it.
   Changing a field's shape or constraints happens there, not independently

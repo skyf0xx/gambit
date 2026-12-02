@@ -2,7 +2,7 @@
 // document and returns a result object instead of throwing, so an agent tool
 // can hand structured errors straight back to the model.
 
-import { goalSchema, reconcileGoal, writeRules, focusLineOf, hasBranch, tasksOf, MEMORY_CAP, NEXT_ACTIONS_MAX, wordCount } from './schema.mjs';
+import { goalSchema, reconcileGoal, writeRules, focusLineOf, hasBranch, tasksOf, MEMORY_CAP, NEXT_ACTIONS_MAX, wordCount, occurrenceOf, addDays, DONE_DATES_MAX } from './schema.mjs';
 import { plainLanguage } from './readability.mjs';
 import { STOPWORDS_BY_LANG, WORDING, goalMaxWords, unElide } from './lang.mjs';
 
@@ -289,7 +289,10 @@ const nextActionsOf = (plan) => (plan?.linesOfOperation ?? []).flatMap((l) => l.
  */
 function stampDone(plan, before, day) {
   const wasDone = new Map(nextActionsOf(before).filter((a) => a.status === 'done').map((a) => [a.action, a.doneOn]));
+  // A repeating task keeps the days it was done on, as doneOn is kept.
+  const ticks = new Map(nextActionsOf(before).filter((a) => a.doneDates?.length).map((a) => [a.action, a.doneDates]));
   for (const a of nextActionsOf(plan)) {
+    if (a.every && !a.doneDates && ticks.has(a.action)) a.doneDates = ticks.get(a.action);
     if (a.status !== 'done') delete a.doneOn;
     else if (!a.doneOn && !wasDone.has(a.action)) a.doneOn = day;
     else if (!a.doneOn && wasDone.get(a.action)) a.doneOn = wasDone.get(a.action);
@@ -405,6 +408,8 @@ const MILESTONE_PATH = /^plan\.linesOfOperation\.\d+\.criticalPath\.\d+/;
  * action flipped to done is stamped `doneOn: today`; any other status
  * clears the stamp. A message flipped to done has gone out, and its
  * `doneOn` starts the wait an escalation of it counts.
+ * A repeating task (`every`) stays pending: done and pending tick and
+ * untick its current occurrence in `doneDates` instead.
  * @param {string} [today] YYYY-MM-DD
  */
 export function setStatus(goal, path, status, today = new Date().toISOString().slice(0, 10)) {
@@ -422,10 +427,26 @@ export function setStatus(goal, path, status, today = new Date().toISOString().s
   if (typeof node !== 'object' || node === null || !STATUSES.includes(node.status ?? 'pending')) {
     return { ok: false, errors: [{ path, message: 'target is not a sub-item or next action with a proposed/pending/done/dropped status' }] };
   }
-  node.status = status;
-  if (NEXT_ACTION_PATH.test(parts.join('.'))) {
-    if (status === 'done') node.doneOn ??= today;
+  const isTask = NEXT_ACTION_PATH.test(parts.join('.'));
+  if (isTask && node.every && node.when && (status === 'done' || status === 'pending') && ['pending', 'done'].includes(node.status)) {
+    // A repeating task stays pending: ticking records today against its
+    // current occurrence, unticking takes that occurrence's tick back. The
+    // tick on its last occurrence before `until` finishes it.
+    const occ = occurrenceOf(node, today);
+    const dates = (node.doneDates ?? []).filter((d) => d < occ.from);
+    if (status === 'done') dates.push(today);
+    node.doneDates = dates.slice(-DONE_DATES_MAX);
+    if (!node.doneDates.length) delete node.doneDates;
+    const last = status === 'done' && !!node.until && addDays(occ.start, node.every) > node.until;
+    node.status = last ? 'done' : 'pending';
+    if (last) node.doneOn = today;
     else delete node.doneOn;
+  } else {
+    node.status = status;
+    if (isTask) {
+      if (status === 'done') node.doneOn ??= today;
+      else delete node.doneOn;
+    }
   }
   // Turning a move into a proposal is a write of that proposal, so it meets
   // the same rule as write_section (writeRules.plan). Keeping or tossing a
