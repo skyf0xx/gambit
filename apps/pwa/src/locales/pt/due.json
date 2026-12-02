@@ -22,6 +22,8 @@
   "checkFork": "Verificar: {event}",
   "linkMilestones": "Ligar os marcos às suas jogadas",
   "newWay": "Encontrar um novo caminho para: {label}",
+  "answerRepress": "Prepare uma resposta se reprimirem: {label}",
+  "answerCoopt": "Prepare uma resposta se oferecerem um lugar à mesa: {label}",
   "answerQuestions": { "one": "Responder uma pergunta em aberto", "other": "Responder {count} perguntas em aberto" },
   "recordTalk": "Registrar como foi a conversa com {name}",
   "recordTalks": "Registrar como foram {count} conversas",

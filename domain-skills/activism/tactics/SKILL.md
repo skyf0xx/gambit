@@ -38,7 +38,7 @@ it's the strategy, not only the ethics.
 
 ### 1. Load Context
 
-Read the goal, `decisions` (the lead demand), `stakeholders` (pillars and their stances),
+Read the goal, `decisions` (the lead demand), `systemsNotes` (the requirements in `cog`), `stakeholders` (pillars and their stances),
 `people`, `capacity`, `exposure`, `riskNotes`, `courses`, `plan` and `log` (what has been
 tried, and how it went). Without a lead demand or a chosen pillar, say so and offer
 `demands` or `pillars` first; a tactic without a target is a show.
@@ -94,7 +94,9 @@ foolish, and the fear around it shrinks.
 
 ```
 TACTIC: [name]
-  Hits: [pillar, and how]
+  Hits: [pillar, and how; the requirement in systemsNotes.cog it withdraws]
+  Would the target recommend it to us? [yes = a steam valve]
+  Who pays: [the target, or our own base and allies]
   Dilemma: [what happens if they allow it / if they stop it]
   Our people: within their experience? enjoyable? safe enough for whom?
   Builds: [contacts, members, leaders, it leaves behind]
@@ -102,7 +104,9 @@ TACTIC: [name]
   Their likely response: [and our answer]
 ```
 
-Cut a tactic that people won't enjoy (it dies after a week), that only the bravest can
+Cut a tactic the target would happily recommend, unless it's a public setup for a named
+escalation, and one whose cost lands on the campaign's own base (`campaign` has the
+doctrine). Cut a tactic that people won't enjoy (it dies after a week), that only the bravest can
 join, that leaves no contacts behind, or that the base doesn't understand. Keep one
 that's outside the target's experience: what they've never faced, they handle badly.
 

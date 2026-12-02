@@ -37,15 +37,19 @@ means; don't plan violence, threats or harassment of private people.
 
 ### 1. Load Context
 
-Read the goal, `decisions` (the lead demand and its target), `stakeholders`, `people`,
-`systemsNotes` and `log`. Without a lead demand naming a target, offer `demands` first:
+Read the goal, `decisions` (the lead demand and its target), `stakeholders` (with any
+`layer` from `power`), `people`, `systemsNotes` (the requirements in `cog`: a pillar
+that supplies one matters most) and `log`. Without a lead demand naming a target, offer `demands` first:
 pillars are pillars of someone.
 
 Read with read_skill_file('pillars', 'pillars.md') before step 2.
 
 ### 2. List the Pillars
 
-For the primary target, list the groups whose cooperation it relies on. pillars.md has
+For the primary target, and for whoever stands behind it, list the groups whose
+cooperation it relies on, including those outside the country (lenders, donor
+governments, foreign partners) and those already captured (a union federation or a
+church leadership bought into the target's camp). pillars.md has
 the usual lists for a government, a company and a local body. Ask the user what's
 missing: they know the local ones (the one supplier, the parish, the football club).
 

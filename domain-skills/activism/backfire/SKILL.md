@@ -41,7 +41,9 @@ Read the goal, `decisions` (the lead demand and core message), `plan` (the actio
 coming up), `riskNotes`, `exposure`, `people`, `stakeholders` and `log`. Note what has
 already happened to the campaign: arrests, bans, smears, injuries.
 
-Read with read_skill_file('backfire', 'preparation.md') before step 4.
+Read with read_skill_file('backfire', 'preparation.md') before step 4, and with
+read_skill_file('backfire', 'repression.md') before step 5 or when the target's
+response is quiet: abductions, lawsuits, audits, shutdowns, smears.
 
 ### 2. Expect the Five Moves
 

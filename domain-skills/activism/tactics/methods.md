@@ -104,3 +104,22 @@ A campaign typically climbs:
 
 Climb only as far as needed, and only after a structure test shows the people are
 there (see `organizing`).
+
+## Lowering the threshold
+
+People hide what they really think until enough others show theirs (Kuran, *Private
+Truths, Public Lies*); each person joins once enough others have (Granovetter's
+threshold models). Regimes that look solid fall suddenly when hidden thresholds
+cascade, as in Sri Lanka in 2022 and Bangladesh in 2024.
+
+So a tactic is also judged by whether it lowers the cost of the next person joining:
+
+- **Low-risk reveals**: pot-banging at a set hour, a stay-home day, a colour or symbol
+  in a window, a car-horn minute. Each shows how many agree, at almost no risk, and
+  lowers everyone's threshold.
+- **Counts made visible**: publish the street-by-street count, so people see they're
+  not alone.
+- **The march's one real job**: showing a wavering pillar (soldiers, officials, a
+  party's MPs) that it won't stand alone if it defects. A march with that job, timed to
+  that moment, is worth holding. One whose job is "showing our anger" isn't.
+

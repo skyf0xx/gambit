@@ -139,6 +139,25 @@ export function writeSection(goal, key, value, now = new Date().toISOString(), d
         path: `stakeholders.${i}.name`,
         message: `"${s.name}" is already in people; track them there only (drop them here, and put their stance or interest in that person's doing or detail)`,
       }));
+    // A dependency points at a party already on the map, this write's or people.
+    const known = new Set([...goal.people, ...part.data].map((p) => personKey(p.name)));
+    part.data.forEach((s, i) => (s.reliesOn ?? []).forEach((n, k) => {
+      if (!known.has(personKey(n))) {
+        errors.push({ path: `stakeholders.${i}.reliesOn.${k}`, message: `"${n}" is not in people or stakeholders; add them to the map first, then name them here verbatim` });
+      }
+    }));
+    if (errors.length) return { ok: false, errors };
+  }
+  if (key === 'systemsNotes' && part.data?.cog) {
+    // Who supplies a requirement is someone on the map, so the page can point at them.
+    const known = new Set([...goal.people, ...goal.stakeholders].map((p) => personKey(p.name)));
+    const errors = part.data.cog.requirements
+      .map((r, i) => ({ r, i }))
+      .filter(({ r }) => r.heldBy && !known.has(personKey(r.heldBy)))
+      .map(({ r, i }) => ({
+        path: `systemsNotes.cog.requirements.${i}.heldBy`,
+        message: `"${r.heldBy}" is not in people or stakeholders; map them first (stakeholders), then name them here verbatim, or leave heldBy out`,
+      }));
     if (errors.length) return { ok: false, errors };
   }
   if (key === 'people') {
@@ -187,6 +206,18 @@ function planShape(plan, goal) {
     });
   }
   const names = new Set([...goal.people, ...goal.stakeholders].map((p) => personKey(p.name)));
+  // A dilemma line names the requirement it works on, as systems recorded it.
+  const requirements = (goal.systemsNotes?.cog?.requirements ?? []).map((r) => r.label);
+  plan.linesOfOperation.forEach((l, li) => {
+    if (l.hits && !requirements.some((r) => personKey(r) === personKey(l.hits))) {
+      errors.push({
+        path: `plan.linesOfOperation.${li}.hits`,
+        message: requirements.length
+          ? `"${l.hits}" is not a requirement in systemsNotes.cog; name one of: ${requirements.map((r) => `"${r}"`).join(', ')}`
+          : `"${l.hits}" names a requirement, but systemsNotes has no centre of gravity yet; run systems first, or leave hits out`,
+      });
+    }
+  });
   const tasks = tasksOf(plan);
   for (const { task, path } of tasks) {
     if (task.to && !names.has(personKey(task.to))) {

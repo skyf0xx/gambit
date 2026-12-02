@@ -36,5 +36,16 @@
   "outcome.yes": "It happened",
   "outcome.no": "It didn’t happen",
   "source.threat": "threat",
-  "source.premortem": "premortem"
+  "source.premortem": "premortem",
+  "leverage.parameter": "changes a number",
+  "leverage.feedback": "changes a feedback loop",
+  "leverage.information": "changes who knows what",
+  "leverage.rules": "changes the rules",
+  "leverage.goals": "changes the goal",
+  "leverage.paradigm": "changes the paradigm",
+  "response.concede": "they give way",
+  "response.repress": "they crack down",
+  "response.coopt": "they offer a seat",
+  "response.smear": "they smear us",
+  "response.field": "they change the subject"
 }

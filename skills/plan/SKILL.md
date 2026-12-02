@@ -159,6 +159,10 @@ next due, and the streak.
   day, `until` if it gives one), the session's detail in `detail`. A line with `no
   reply in n days` is an escalation of the message above it. Its check is a one-off
   move by that date. Put them on their own line of operation, or on the line they serve.
+  A `FOR PLAN` block from `campaign` gives one line per dilemma, with `hits` and
+  `leverage`, and its answers as forks with `if.response`, and its reserves as forks
+chained one after another, each keeping its score line as `detail`; write each as its own line
+  (read_skill_file('plan', 'write.md') has the fields).
 
 ### 6c. Reality-Check the Sequence
 

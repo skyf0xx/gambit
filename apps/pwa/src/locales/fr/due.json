@@ -31,6 +31,8 @@
   "checkFork": "Vérifier : {event}",
   "linkMilestones": "Relier les jalons à leurs coups",
   "newWay": "Trouver une nouvelle voie pour : {label}",
+  "answerRepress": "Préparer une réponse s’ils répriment : {label}",
+  "answerCoopt": "Préparer une réponse s’ils offrent une place à la table : {label}",
   "answerQuestions": {
     "one": "Répondre à une question ouverte",
     "other": "Répondre à {count} questions ouvertes"

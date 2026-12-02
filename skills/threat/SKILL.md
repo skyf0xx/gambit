@@ -6,7 +6,7 @@ writes: riskNotes, log
 reads: plan, people, stakeholders
 requires: goal
 phase: stress
-next: plan, strategy, decide
+next: plan, strategy, decide, wargame
 ---
 
 # Skill: threat
@@ -206,4 +206,5 @@ Or:
   - The risk changes what matters most → strategy
   - A finding rests on an unverified assumption → web search, or say it's unverified
   - The tradeoff needs a real decision → decide
+  - The other side will adapt; play it out round by round → wargame
 ```

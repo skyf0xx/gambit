@@ -36,5 +36,16 @@
   "outcome.yes": "È successo",
   "outcome.no": "Non è successo",
   "source.threat": "minaccia",
-  "source.premortem": "premortem"
+  "source.premortem": "premortem",
+  "leverage.parameter": "cambia un numero",
+  "leverage.feedback": "cambia un ciclo di retroazione",
+  "leverage.information": "cambia chi sa cosa",
+  "leverage.rules": "cambia le regole",
+  "leverage.goals": "cambia lo scopo",
+  "leverage.paradigm": "cambia il paradigma",
+  "response.concede": "cedono",
+  "response.repress": "reprimono",
+  "response.coopt": "offrono un posto",
+  "response.smear": "ci screditano",
+  "response.field": "cambiano argomento"
 }

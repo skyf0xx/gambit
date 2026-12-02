@@ -129,9 +129,16 @@ export default defineConfig({
   // Font files must never be inlined as data: URIs — the CSP's img-src
   // allows data: but there is no font-src exception for it, so an inlined
   // font would be blocked at runtime. 8KB default -> 0 disables inlining.
+  //
+  // The skill catalogue ships as raw text, bundled at build time. It goes in
+  // a chunk of its own so neither it nor the app code outgrows the service
+  // worker's 2 MiB precache limit, and the app works offline as before.
   build: {
     assetsInlineLimit: 0,
-    rolldownOptions: { input: { landing: resolve(import.meta.dirname, 'index.html'), app: resolve(import.meta.dirname, 'app.html'), ...Object.fromEntries(LANDING_LOCALES.map((l) => [`landing-${l}`, resolve(import.meta.dirname, l, 'index.html')])) } },
+    rolldownOptions: {
+      output: { codeSplitting: { groups: [{ name: (id: string) => (/\/(skills|domain-skills)\/.*\.md\?raw$/.test(id) ? 'skills' : null) }] } },
+      input: { landing: resolve(import.meta.dirname, 'index.html'), app: resolve(import.meta.dirname, 'app.html'), ...Object.fromEntries(LANDING_LOCALES.map((l) => [`landing-${l}`, resolve(import.meta.dirname, l, 'index.html')])) },
+    },
   },
   server: { fs: { allow: [root] } },
   test: { environment: 'node', include: ['test/**/*.test.{ts,tsx}'], setupFiles: ['test/setup.ts'] },
