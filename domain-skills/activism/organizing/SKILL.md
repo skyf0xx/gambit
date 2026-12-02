@@ -6,7 +6,7 @@ writes: experiments, intel, log
 requires: goal
 phase: run
 pack: activism
-next: plan, tactics, message, stakeholders, capacity
+next: plan, tactics, message, stakeholders, capacity, ladder
 ---
 
 # Skill: organizing
