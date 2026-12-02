@@ -154,11 +154,11 @@ next due, and the streak.
 - A milestone, or a move's `after`, can point at one only if it has `until`: a routine
   with no end never finishes. Reach the milestone with a one-off check instead ("Run
   10k without stopping").
-- A routine handed over by a health pack skill (`training`, `habits`, `practice`) comes
-  as a `FOR PLAN` block, with its decision or experiment on the goal. Write each of its
-  lines as one repeating task (`every`, `when` its first day, `until` if it gives one),
-  the session's detail in `detail`, and its check as a one-off move by that date. Put
-  the routine on its own line of operation, or on the line it serves.
+- A pack skill hands its moves over as a `FOR PLAN` block, with its decision or
+  experiment on the goal. A line with `every` is one repeating task (`when` its first
+  day, `until` if it gives one), the session's detail in `detail`. A line with `no
+  reply in n days` is an escalation of the message above it. Its check is a one-off
+  move by that date. Put them on their own line of operation, or on the line they serve.
 
 ### 6c. Reality-Check the Sequence
 
