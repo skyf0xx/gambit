@@ -81,8 +81,8 @@ execution sequence, grouped by what kind of move it makes.
 | Skill | Purpose |
 |---|---|
 | `stakeholders` | map power and interests of third parties; find the movable middle |
-| `negotiate` | prep a two-way conversation — interests, BATNA, ZOPA, concessions — one `prep` entry per counterpart, then a debrief that records the outcome |
-| `comms` | frame and sharpen outward communication |
+| `negotiate` | prep a two-way conversation — interests, BATNA, ZOPA, concessions — one `prep` entry per counterpart, then a debrief that records the outcome; a term sheet or SAFE is read clause by clause first (`term-sheet.md`, Feld & Mendelson) |
+| `comms` | frame and sharpen outward communication; a selling message is framed by market awareness first (`awareness.md`, Schwartz) |
 
 **ASSESS**
 | Skill | Purpose |
@@ -112,7 +112,7 @@ gets every shape.
 
 | Pack | Skill | Purpose |
 |---|---|---|
-| `business` | `positioning` | who it's for, against what alternative, and why — Dunford |
+| `business` | `positioning` | who it's for, against what alternative, and why — Dunford; the switch interview for the job customers hire it for — Christensen, Moesta |
 | `business` | `pricing` | willingness to pay, leaders/fillers/killers, price and model — Ramanujam |
 | `business` | `distribution` | product-market fit check, then Bullseye channel tests — Ellis, Weinberg & Mares |
 | `activism` | `demands` | a problem cut to one winnable demand, a named target, and what counts as a win |
@@ -121,6 +121,10 @@ gets every shape.
 | `activism` | `organizing` | organizing over mobilizing: the chart, organic leaders, the one-to-one, structure tests |
 | `activism` | `message` | the core frame for the persuadable middle, and the messengers who carry it |
 | `activism` | `backfire` | the five ways outrage is dampened, a counter for each, and action preparation |
+| `work` | `jobsearch` | ranked target employers, insiders over postings, timed follow-ups as no-reply escalations — Dalton |
+| `work` | `career` | three different possible lives as `courses`, tested by small prototypes as `experiments` — Burnett & Evans, Ibarra |
+| `work` | `hiring` | a scorecard of outcomes, sourcing through people, four interviews, the call as a decision — Smart & Street |
+| `work` | `conversation` | a hard talk prepared as three conversations (what happened, feelings, identity) into a `prep` entry — Stone, Patton & Heen |
 | `health` | `training` | a program on a progression rule keyed to training age, weekly volume between the landmarks — Rippetoe & Kilgore, Israetel |
 | `health` | `habits` | a habit recipe: an anchor, a tiny behavior, a celebration, in a stable context — Fogg, Wood |
 | `health` | `practice` | practice at the edge of ability with a feedback source, or study built on retrieval and spacing — Ericsson, Brown, Roediger & McDaniel |
@@ -142,7 +146,8 @@ where it can be scored (`training` a `decisions` entry whose `reverseIf` is
 the stall rule; `habits` and `practice` an `experiments` entry with a pass
 line) and hands `plan` a `FOR PLAN` block: each session's rhythm, first day
 and end, and a one-off check. `plan` writes those as `every` tasks (its
-step 6b). `write_section` replaces the whole `plan` key, so a pack skill
+step 6b). The work pack hands moves over the same way: `jobsearch`'s
+follow-ups arrive as no-reply escalations of each email. `write_section` replaces the whole `plan` key, so a pack skill
 writing it would have to carry every plan rule (the focus line's fork,
 ids, milestone links, the task cap) and two skills would own one key.
 `review` appends one-off moves to an existing line; a routine reshapes the

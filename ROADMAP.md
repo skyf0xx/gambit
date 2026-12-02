@@ -44,7 +44,7 @@ One rule, conditioned on license status:
 - **Licensed to redistribute** (public domain, Creative Commons, MIT/Apache
   as with BMAD, or explicit rightsholder permission): vendor verbatim —
   full text, pinned version, attribution file, exactly the BMAD pattern.
-- **Not licensed** (true of nearly every book on the candidate list below):
+- **Not licensed** (true of nearly every book a candidate draws on):
   implement the method natively, in Gambit's own voice, citing the source.
   Methods aren't copyrightable, text is — Gambit implements Dunford's
   ten-step positioning sequence as a native `SKILL.md` the same way
@@ -59,13 +59,11 @@ recognise every step, not that each one is footnoted.
 ## Key ownership
 
 No new goal schema key per pack — fifteen packs would mean fifteen
-keys, most null on any given goal. Domain skills follow the `premortem`/
-`review` pattern instead: own no key, append findings to an existing one
-(`systemsNotes`, `riskNotes`, `plan.nextActions`, or `log`), tagged with the
-originating skill. A skill that genuinely needs durable structured state of
-its own (a pricing skill persisting a willingness-to-pay curve) is the one
-case this pattern doesn't cover cleanly, and gets resolved when a skill
-like that is actually specified, not before.
+keys, most null on any given goal. A pack skill owns no key. It writes
+into keys the core already has (`decisions`, `intel`, `experiments`,
+`courses`, `stakeholders`, `riskNotes`, `log`), keeping the other entries,
+and hands anything that belongs in the plan, a routine included, to
+`plan`, which owns it.
 
 ## Composition vs. new skills
 
@@ -75,83 +73,18 @@ two genuinely new pieces, rather than becoming a monolithic new skill.
 plus `negotiate` (the terms conversation) plus `forecast` (runway and
 milestone predictions) plus a Venture Deals reference for clause-level
 reading — a documented sequence through the core, not a fifth new skill.
-Every candidate below gets checked against this before being built as a
+Every candidate gets checked against this before being built as a
 standalone skill: build new only where the core has nothing.
 
 Candidates that read as domain-specific but aren't go in the core
 instead, as Rumelt, Meadows, *Noise*, Duke, *The Mom Test* and Goldratt
 already have.
 
-## Candidate domains
+## Candidates
 
-Built so far: the business pack (`positioning`, `pricing`,
-`distribution`), the activism pack, and the health pack (`training`,
-`habits`, `practice`).
-
-### Business: build and sell
-
-| Skill | Source | Mechanism | Output |
-|---|---|---|---|
-| Jobs to be done | Clayton Christensen, *Competing Against Luck* | Interview protocol reconstructing the moment of switching | The job the product is hired for |
-| Fundraising terms | Feld & Mendelson, *Venture Deals* | Clause-by-clause; economics-vs-control as the analytical frame | Term sheet read, clauses that matter flagged |
-| Operating cadence | Andy Grove, *High Output Management* | Managerial output-per-hour math, forecasting cadence, task-relevant maturity | An operating rhythm sized to the team |
-
-These wait on demand.
-
-### Organizations and people
-
-| Skill | Source | Mechanism | Output |
-|---|---|---|---|
-| Hiring | Geoff Smart & Randy Street, *Who* | Scorecard first, then a fixed four-interview sequence | A hire/no-hire call, scorecard as evidence |
-| Difficult conversations | Stone, Patton & Heen (Harvard Negotiation Project) | Three-conversation decomposition: what happened, feelings, identity | A prepared conversation, not a script |
-| Important conversations | Patterson et al. | Safety diagnosis; when to step out of content and rebuild safety | A conversation plan with re-entry conditions |
-| Team dysfunction | Patrick Lencioni | Five-layer model, each layer prerequisite to the next | Diagnosis of which layer is actually broken |
-
-### Health, performance, and the personal
-
-Built as the `health` pack: training design, habit formation, and
-deliberate practice with learning folded in (a skill goal gets Ericsson, a
-knowledge goal gets *Make It Stick*: one mechanism, effortful work at the
-edge, checked against feedback). Sleep stays out: *Why We Sleep* is
-contested on accuracy, and the rigorous executable method, CBT-I, is a
-clinical treatment with contraindications. What's safe to do about sleep
-(a fixed wake time, a wind-down anchor) is a habit design, which `habits`
-covers.
-
-| Skill | Source | Mechanism | Output |
-|---|---|---|---|
-| Training design | Rippetoe & Kilgore, *Practical Programming*; Israetel's volume-landmark work | Progression models keyed to training age; MEV/MAV/MRV landmarks | A program built on a progression rule, not a fixed workout list |
-| Sleep and recovery | Matthew Walker, *Why We Sleep*; Czeisler's circadian work | Circadian and sleep-pressure model | A schedule change with a stated mechanism |
-| Habit formation | BJ Fogg, *Tiny Habits*; Wendy Wood, *Good Habits Bad Habits* | Behavior = Motivation × Ability × Prompt; context-stability research | A habit design with an anchor and a scaled-down behavior |
-| Deliberate practice | Anders Ericsson, *Peak* | Practice at the edge of ability with immediate feedback | A practice loop with a feedback source |
-| Learning | Brown, Roediger & McDaniel, *Make It Stick* | Retrieval practice, spacing, interleaving over rereading | A study schedule with retrieval built in |
-
-### Writing, argument, and public work
-
-Depth under `comms`, which already frames outward messages — not a
-duplicate of it.
-
-| Skill | Source | Mechanism | Output |
-|---|---|---|---|
-| Argument structure | Toulmin model; Minto's Pyramid Principle | Claim, grounds, warrant; answer first, then support | A restructured argument |
-| Prose quality | Williams, *Style: Toward Clarity and Grace* | Characters as subjects, actions as verbs; specific diagnosis of unclear sentences | Revised prose with the diagnosis stated |
-| Explanation | Feynman technique; Chip & Dan Heath, *Made to Stick* | Teach-it-back; the six SUCCESs properties as a checklist | An explanation tested against a naive reader |
-
-### Civic, legal, and organizing
-
-| Skill | Source | Mechanism | Output |
-|---|---|---|---|
-| Commons governance | Elinor Ostrom's eight design principles | Diagnostic against the eight principles | Which principle the arrangement violates |
-
-### Money
-
-Feeds `capacity`, which already asks about money in operator terms, rather
-than replacing it.
-
-| Skill | Source | Mechanism | Output |
-|---|---|---|---|
-| Personal financial runway | Bogleheads/Bernstein on allocation; the safe-withdrawal literature | Runway math and allocation by time horizon | A runway figure `capacity` consumes |
-| Expected value under ruin | Taleb on ergodicity and ruin; Kelly criterion | Distinguishes EV-positive bets from survivable ones | A sizing decision, or a refusal |
+Built packs (business, activism, health, work) are in AGENTS.md. No
+candidate is listed yet; a new one is checked against the bar,
+composition, and sizing above before it's added here.
 
 ## Sizing a pack
 
@@ -162,5 +95,5 @@ three tests ships as loose skills, not a pack.
 
 ## Next
 
-The health pack is built. The next pack isn't chosen yet. Each new pack
-adds its openings to the routing check.
+No pack is chosen yet. Each new skill or pack adds its openings to the
+routing check.
