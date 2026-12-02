@@ -69,6 +69,7 @@ const CASES: Case[] = [
   { say: 'What can we realistically win from the council about the bus route?', goal: defined('Save the 42 bus route', ['activism']), expect: ['demands'] },
   { say: 'The MPs vote for whatever the Treasury wants. Who is really behind this tax bill?', goal: defined('Stop the new fuel tax', ['activism']), expect: ['power'] },
   { say: 'We keep marching and nothing changes. How do we put real pressure on them from several sides at once?', goal: defined('Stop the new fuel tax', ['activism']), expect: ['campaign'] },
+  { say: 'Most people agree with us but they will never come to a march. What can they actually do?', goal: defined('Stop the new fuel tax', ['activism']), expect: ['ladder'] },
   { say: 'Play it out: if we launch the boycott, what will the company do, and then what do we do?', goal: defined('Win a living wage at the depot'), expect: ['wargame'] },
   { say: "I've sent sixty applications on job boards and heard back from two. What am I doing wrong?", goal: defined('Land a product analyst job', ['work']), expect: ['jobsearch'] },
   { say: "I'm a designer and I've wanted out for two years, but I don't know what I'd do instead.", goal: defined('Find work I want to do', ['work']), expect: ['career'] },

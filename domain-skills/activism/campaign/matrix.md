@@ -25,7 +25,7 @@ A campaign of parameter fights is the conventional one. Most rows should sit at
 
 ## Ranking the dilemmas for one requirement
 
-List every candidate first, then score each from 0 to 2 on six counts:
+List every candidate first, then score each from 0 to 2 on seven counts (out of 14):
 
 | Count | 0 | 1 | 2 |
 |---|---|---|---|
@@ -35,6 +35,12 @@ List every candidate first, then score each from 0 to 2 on six counts:
 | **Reach** | no owner yet | one owner | two owners ready |
 | **Interlocks** | feeds nothing | feeds one other row | feeds two or more |
 | **Cost to run** | heavy: weeks of many people | moderate | light: a few people, records |
+| **Sleeper's rung** | only the brave can join | a low-risk rung, but seen or slow | anyone can feed it in minutes, unseen or counted without a name |
+
+The sleeper's rung is the cheapest way someone who agrees but sits out can feed the
+row: one switched bank, one request filed through an organization, a small monthly
+gift (`ladder` builds these). Many sleepers won't be seen, so a rung no one can see
+scores highest. A row nobody can join without risk rests on the brave few.
 
 A dilemma scoring 0 on **who pays** is dropped whatever its total: it fails the
 doctrine. Highest total runs first; ties go to the one that survives a ban on
@@ -50,7 +56,7 @@ requirement launches. In the plan, each reserve is a fork on the live row: "if t
 defuse the document demand → file the criminal complaints".
 A line holds one fork per question, so the second reserve waits on the first being
 defused, not on the live row: the chain is the order. Each reserve's `detail` keeps
-its score and the reason ("9/12: changes the rules, feeds the complaints row").
+its score and the reason ("9/14: changes the rules, feeds the complaints row").
 
 The scores aren't stored as numbers, and that's deliberate: reach, cost and which
 responses still cost the target all change, so a score goes stale. Rescore before a
@@ -106,12 +112,16 @@ of stability.
 
 **Ranking one requirement, contract secrecy:**
 
-| Dilemma | Lev | Cells | Pays | Reach | Links | Cost | Total | |
-|---|---|---|---|---|---|---|---|---|
-| Publish every reconstruction document | 1 | 2 | 2 | 2 | 2 | 2 | 11 | run |
-| An information request for each missing item, to the information commissioner | 2 | 2 | 2 | 1 | 1 | 2 | 10 | run, stacked |
-| A criminal complaint naming each signatory of the works | 2 | 1 | 2 | 1 | 2 | 1 | 9 | reserve |
-| A march on the ministry | 0 | 0 | 1 | 2 | 0 | 0 | 3 | drop |
+| Dilemma | Lev | Cells | Pays | Reach | Links | Cost | Rung | Total | |
+|---|---|---|---|---|---|---|---|---|---|
+| Publish every reconstruction document | 1 | 2 | 2 | 2 | 2 | 2 | 1 | 12 | run |
+| An information request for each missing item, to the information commissioner | 2 | 2 | 2 | 1 | 1 | 2 | 2 | 12 | run, stacked |
+| A criminal complaint naming each signatory of the works | 2 | 1 | 2 | 1 | 2 | 1 | 0 | 9 | reserve |
+| A march on the ministry | 0 | 0 | 1 | 2 | 0 | 0 | 1 | 4 | drop |
+
+The information requests rank level with the demand itself because anyone can file
+one in minutes, or have an organization file it with no name on it: a thousand of
+them, each answered or refused on record, is the stack.
 
 The first two stack: every partial release the government makes is checked line by
 line against the requests. If it releases a curated set and declares the matter

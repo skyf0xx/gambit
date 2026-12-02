@@ -6,7 +6,7 @@ writes: decisions, log
 requires: goal
 phase: develop
 pack: activism
-next: plan, wargame, tactics, organizing, backfire
+next: plan, wargame, ladder, tactics, organizing, backfire
 ---
 
 # Skill: campaign
@@ -68,7 +68,8 @@ Every row and every cell meets these tests (doctrine.md has each in full):
 For each vulnerable requirement, list every dilemma that could hit it, not just the
 first: a record, a court, a boycott, a refusal, a rule that binds a supplier. Fewer
 than three for a requirement: run `brainstorm` on it. Score each (matrix.md has the
-scale): leverage, cells that cost, who pays, reach, interlocks, cost to run.
+scale): leverage, cells that cost, who pays, reach, interlocks, cost to run, and a
+sleeper's rung.
 
 ```
 DILEMMA: [name]
@@ -77,6 +78,7 @@ DILEMMA: [name]
   Move: [the action that puts the choice in front of the target]
   Owners: [two: an organization and an informal network]
   Win: [measurable, and paid before it counts: a line cut, an order made]
+  Sleeper's rung: [the cheapest way someone uninvolved feeds it]
   Score: [n], run now | reserve
 ```
 
@@ -98,26 +100,24 @@ Columns: the target's usual responses (matrix.md defines them).
 
 Each cell says what that response costs the target, or Blue's prepared answer that
 makes it cost. **Every cell costs the target.** An empty cell is a weak dilemma: fix
-the row or drop it. Mark the cells where the target's best response is a forum or a
-seat at the table, and give each the answer: take part in public, on stated conditions,
-without pausing the other rows.
+the row or drop it. Where their best response is a forum or a seat, the answer: take
+part in public, on stated conditions, pausing no other row.
 
 Then draw the interlocks: which cell in one row feeds another (a crackdown on the
-boycott adds to the accountability case). A campaign whose rows feed each other is a
-system; one whose rows don't is a list.
+boycott feeds the accountability case). Rows that feed each other are a system; rows
+that don't are a list.
 
 ### 5. Set the Tempo
 
 tempo.md has the full rules. The core:
 
-- **All rows live at once**, so the target's lawyers, police, money and message are
-  split.
+- **All rows live at once**, so the target's lawyers, police and money are split.
 - **Open lawful and cheap**, so each refusal builds the case; escalate on the target's
   responses, not the calendar.
 - **Records are the backbone, the street adds surges on top**, and street actions stay
   off dates the target can prepare for.
-- **Publish the playbook.** A real dilemma works even when the target knows it's
-  coming, and a public plan lets groups who never met pick up a row.
+- **Publish the playbook**: a real dilemma survives disclosure, and strangers can
+  pick up a row.
 - **Check capacity**: a campaign that peaks before the target cracks has culminated.
 
 ### 6. Red-Team the Design
@@ -152,9 +152,9 @@ FOR PLAN:
     if [their move, ≤8 words] (response: repress) → [our answer]
     if [their move, ≤8 words] (response: coopt) → [our answer]
     if they defuse [row], ≤8 words → launch [reserve dilemma]
-      detail: [score]/12: [why it ranks there]
+      detail: [score]/14: [why it ranks there]
     if they defuse [reserve], ≤8 words → launch [next reserve]
-      detail: [score]/12: [why]
+      detail: [score]/14: [why]
     if no [win] by [date] → rethink the row
 ```
 
@@ -171,6 +171,7 @@ Or:
   - Write the rows into the plan → plan
   - Play it against their best counters, round by round → wargame
   - Build the action for one row → tactics
+  - Give the quiet majority a rung on each row → ladder
   - Build owners for each row → organizing
   - Prepare for the crackdown → backfire
 ```

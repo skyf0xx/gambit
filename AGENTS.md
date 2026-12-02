@@ -120,6 +120,7 @@ gets every shape.
 | `activism` | `demands` | a problem cut to one winnable demand, a named target, and what counts as a win |
 | `activism` | `pillars` | the groups the target's power rests on, and which one to move a step |
 | `activism` | `campaign` | every dilemma per requirement of the opposing centre of gravity, ranked; the strongest run at once, the rest held as reserves; each checked against the doctrine, handed to `plan` |
+| `activism` | `ladder` | a role for everyone who agrees but sits out: the sleepers mapped as groups (inside the pillars first), a ladder of asks starting with rungs no one can see (a switched bank, quiet refusal at work, a private conversation, the secret ballot), each feeding a dilemma, counted without listing names; Freedman & Fraser, Kuran, Broockman & Kalla, Gerber & Green |
 | `activism` | `tactics` | actions by the pillar they hit: protest, non-cooperation, intervention; dilemma actions |
 | `activism` | `organizing` | organizing over mobilizing: the chart, organic leaders, the one-to-one, structure tests |
 | `activism` | `message` | the core frame for the persuadable middle, and the messengers who carry it |
@@ -147,7 +148,11 @@ the centre of gravity of that arrangement and its requirements; `campaign`
 lists every dilemma that could hit each vulnerable requirement, ranks them,
 runs the strongest at once (stacked on the requirement it concentrates
 on) and holds the rest as reserves that launch when the target defuses
-one, so every response the target makes costs it something; `wargame` (core) plays it
+one, so every response the target makes costs it something; `ladder` gives
+each row a sleeper's rung, the cheapest way someone who agrees but sits out
+can feed it, unseen where possible (many sleepers won't be seen, so the
+ladder counts totals and never keeps a list of them), so the quiet majority
+becomes pressure; `wargame` (core) plays it
 against the target's best counters. Its doctrine (`campaign/doctrine.md`)
 holds every move to seven tests: would the target recommend it to us (then
 it's a steam valve), which requirement it hits, who pays for it, a rule
