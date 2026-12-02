@@ -65,6 +65,9 @@ const CASES: Case[] = [
   // Unmarked pack: loading the pack skill (refused, which prompts tagging) or tagging first are both right.
   { say: 'What should I charge for a loaf?', goal: defined('Open a bakery'), expect: ['pricing', 'intake'] },
   { say: 'What can we realistically win from the council about the bus route?', goal: defined('Save the 42 bus route', ['activism']), expect: ['demands'] },
+  { say: "I've lifted three times a week for months and my squat hasn't moved. Build me a proper program.", goal: defined('Squat 100 kg by summer', ['health']), expect: ['training'] },
+  { say: 'I keep meaning to stretch every morning, and after a few days I always stop. How do I make it stick?', goal: defined('Stretch every morning', ['health']), expect: ['habits'] },
+  { say: "I play guitar an hour a day but I'm not getting any better.", goal: defined('Play two songs at an open mic', ['health']), expect: ['practice'] },
 ];
 
 /** The tools the routing turn sees: load_skill records the pick and stops

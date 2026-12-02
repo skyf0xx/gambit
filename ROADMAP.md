@@ -85,8 +85,8 @@ already have.
 ## Candidate domains
 
 Built so far: the business pack (`positioning`, `pricing`,
-`distribution`) and the activism pack. Repeating tasks in the plan are in
-place for the routines the health pack needs.
+`distribution`), the activism pack, and the health pack (`training`,
+`habits`, `practice`).
 
 ### Business: build and sell
 
@@ -109,8 +109,14 @@ These wait on demand.
 
 ### Health, performance, and the personal
 
-Currently served only by generic skills, despite the README naming fitness
-and life goals as core use cases.
+Built as the `health` pack: training design, habit formation, and
+deliberate practice with learning folded in (a skill goal gets Ericsson, a
+knowledge goal gets *Make It Stick*: one mechanism, effortful work at the
+edge, checked against feedback). Sleep stays out: *Why We Sleep* is
+contested on accuracy, and the rigorous executable method, CBT-I, is a
+clinical treatment with contraindications. What's safe to do about sleep
+(a fixed wake time, a wind-down anchor) is a habit design, which `habits`
+covers.
 
 | Skill | Source | Mechanism | Output |
 |---|---|---|---|
@@ -156,7 +162,5 @@ three tests ships as loose skills, not a pack.
 
 ## Next
 
-The health and performance pack, the stronger next pack by risk: generic
-advice is most visibly inadequate there, the sources are unusually
-rigorous, and the core doesn't cover it. Each new pack also adds its
-openings to the routing check.
+The health pack is built. The next pack isn't chosen yet. Each new pack
+adds its openings to the routing check.

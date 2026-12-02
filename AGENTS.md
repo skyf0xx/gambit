@@ -121,6 +121,9 @@ gets every shape.
 | `activism` | `organizing` | organizing over mobilizing: the chart, organic leaders, the one-to-one, structure tests |
 | `activism` | `message` | the core frame for the persuadable middle, and the messengers who carry it |
 | `activism` | `backfire` | the five ways outrage is dampened, a counter for each, and action preparation |
+| `health` | `training` | a program on a progression rule keyed to training age, weekly volume between the landmarks — Rippetoe & Kilgore, Israetel |
+| `health` | `habits` | a habit recipe: an anchor, a tiny behavior, a celebration, in a stable context — Fogg, Wood |
+| `health` | `practice` | practice at the edge of ability with a feedback source, or study built on retrieval and spacing — Ericsson, Brown, Roediger & McDaniel |
 
 The activism pack holds to nonviolent means, for any cause: its skills
 don't plan violence, threats, or the targeting of private people. Its
@@ -132,6 +135,20 @@ Pack skills own no key. Each writes into keys the core already has
 (`decisions`, `intel`, `experiments`, `courses`, `stakeholders`,
 `riskNotes`, `log`), keeping the other entries; `riskNotes` takes
 `source: backfire` beside `threat` and `premortem`.
+
+The health pack's skills design routines, and a routine lives in the plan
+as repeating tasks. They still don't write `plan`. Each records its design
+where it can be scored (`training` a `decisions` entry whose `reverseIf` is
+the stall rule; `habits` and `practice` an `experiments` entry with a pass
+line) and hands `plan` a `FOR PLAN` block: each session's rhythm, first day
+and end, and a one-off check. `plan` writes those as `every` tasks (its
+step 6b). `write_section` replaces the whole `plan` key, so a pack skill
+writing it would have to carry every plan rule (the focus line's fork,
+ids, milestone links, the task cap) and two skills would own one key.
+`review` appends one-off moves to an existing line; a routine reshapes the
+line, which is `plan`'s job. Each health skill also carries a safety line:
+pain, injury, a medical condition or disordered eating goes to a
+professional, and the skill doesn't program around it.
 
 A pack is its folder, and nothing else lists it. `PACK.md`'s frontmatter
 carries its `description` (what the index shows of an unmarked pack) and
