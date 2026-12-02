@@ -7,14 +7,14 @@ import type { DisplayMsg } from '../src/lib/db';
 
 describe('skills and preamble', () => {
   const store = buildStore(bundledFiles, 'test');
-  it('indexes the 20 core skills, the three native ones and the domain packs, excluding _shared', () => {
+  it('indexes the 21 core skills, the three native ones and the domain packs, excluding _shared', () => {
     const names = store.index.map((s) => s.name);
     expect(names).toContain('plan');
     expect(names).toContain('intake');
     expect(names).toContain('elicit');
     expect(names).toContain('brainstorm');
     expect(names).not.toContain('_shared');
-    expect(names.length).toBe(23 + Object.keys(domainPackOf).length);
+    expect(names.length).toBe(24 + Object.keys(domainPackOf).length);
     expect(store.index.every((s) => s.description.length > 20)).toBe(true);
   });
   it('carries the guided-session rules from skills/_shared/GUIDED.md', () => {

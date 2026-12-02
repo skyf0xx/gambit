@@ -94,9 +94,17 @@ export const ESCALATION_LEVELS = ['interests', 'rights', 'power'];
 
 const taskId = z.string().regex(TASK_ID, 'a short id: lower-case letters, digits and dashes, up to 24');
 
+// A fork's `response` says which of the opponent's moves it answers, on a
+// line built as a dilemma (one with `hits`): concede, crack down (repress),
+// offer a seat or a forum (coopt), discredit (smear), or change the field
+// (a manufactured crisis that pushes everything else off the agenda). It
+// lets the due list see a dilemma with no answer ready for the moves an
+// opponent reaches for first. Ignoring needs no fork: the line runs on.
+export const RESPONSES = ['concede', 'repress', 'coopt', 'smear', 'field'];
+
 const trigger = z.union([
   z.object({ noReply: taskId, days: z.number().int().min(1).max(90) }).strict(),
-  z.object({ event: mediumLabel, by: dateString.optional(), happened: z.literal(true).optional() }).strict(),
+  z.object({ event: mediumLabel, by: dateString.optional(), happened: z.literal(true).optional(), response: z.enum(RESPONSES).optional() }).strict(),
 ]);
 
 const nextAction = z.object({
@@ -143,13 +151,25 @@ const milestone = z.object({
   after: z.array(taskId).max(NEXT_ACTIONS_MAX).optional(),
 });
 
+// Meadows' places to intervene in a system, weakest first: change a number
+// (a tax rate, a budget line), a feedback loop, who knows what, the rules,
+// the system's goal, or the paradigm it runs on.
+export const LEVERAGE = ['parameter', 'feedback', 'information', 'rules', 'goals', 'paradigm'];
+
 // focus: true marks the one line holding the Schwerpunkt. The index card
 // takes its first pending next action before any other line's. The focus
 // line carries at least one conditional task (ops.mjs): what happens if
 // it stalls.
+//
+// `hits` makes a line a dilemma: it names the opposing system's critical
+// requirement it works on, verbatim from systemsNotes.cog.requirements
+// (ops.mjs refuses one that isn't there). `leverage` ranks where it
+// intervenes (LEVERAGE).
 const lineOfOperation = z.object({
   label: shortLabel,
   focus: z.literal(true).optional(),
+  hits: shortLabel.optional(),
+  leverage: z.enum(LEVERAGE).optional(),
   criticalPath: z.array(milestone).max(6),
   nextActions: z.array(nextAction).max(NEXT_ACTIONS_MAX),
   status: z.enum(['on_schedule', 'at_risk', 'blocked', 'done']).optional(),
@@ -263,11 +283,32 @@ const labeledFinding = z.object({
   items,
 });
 
+// The opposing system's centre of gravity (Strange): what its strength
+// rests on, and the requirements it can't do without. `of` is whose system
+// it is; `heldBy` the people or stakeholders name that supplies a
+// requirement (ops.mjs checks it); `vulnerable` marks the ones that can
+// give. A plan line that `hits` one names it verbatim.
+export const REQUIREMENTS_MAX = 6;
+
+const requirement = z.object({
+  label: shortLabel,
+  heldBy: shortLabel.optional(),
+  vulnerable: z.boolean(),
+  detail,
+});
+
+const cog = z.object({
+  of: shortLabel,
+  label: mediumLabel,
+  requirements: z.array(requirement).min(1).max(REQUIREMENTS_MAX),
+});
+
 const systemsNotes = z.object({
   schwerpunkt: mediumLabel,
   rationale: mediumLabel.optional(),
   confidence: z.enum(['high', 'moderate', 'low']),
   topFindings: z.array(labeledFinding).max(5),
+  cog: cog.optional(),
   lastReviewed: dateString,
 });
 
@@ -276,7 +317,7 @@ const systemsNotes = z.object({
 const riskNote = z.object({
   item: mediumLabel,
   detail: mediumLabel.optional(),
-  source: z.enum(['threat', 'premortem', 'backfire']),
+  source: z.enum(['threat', 'premortem', 'backfire', 'wargame']),
   accepted: z.boolean(),
   dependsOn: shortLabel.optional(),
 });
@@ -291,6 +332,16 @@ const criterionStatus = z.object({
   detail,
 });
 
+// Where a party sits behind the decision (power analysis): out `front`
+// (the visible decider), a `handler` (who decides what they decide), or a
+// `puppeteer` (whose needs the arrangement serves). `reliesOn` names the
+// parties it depends on, people or stakeholders names, verbatim (ops.mjs
+// checks them). `evidence` grades the link that placed it: `documented`
+// (records, filings, court papers) or `reported` (credible journalism).
+// A link only inferred isn't a stakeholder yet: it's an intel question.
+export const LAYERS = ['front', 'handler', 'puppeteer'];
+export const EVIDENCE = ['documented', 'reported'];
+
 const stakeholder = z.object({
   name: shortLabel,
   power: z.enum(['high', 'med', 'low']),
@@ -298,6 +349,9 @@ const stakeholder = z.object({
   stanceTarget: shortLabel,
   via: mediumLabel,
   detail,
+  layer: z.enum(LAYERS).optional(),
+  reliesOn: z.array(shortLabel).max(3).optional(),
+  evidence: z.enum(EVIDENCE).optional(),
 });
 
 const exposureItem = z.object({
@@ -539,7 +593,28 @@ export const isSelfName = (name) => WORDING.self.test(String(name ?? '').trim())
 // These words say the plan carries on unchanged, so it forks nothing.
 const NO_FORK = WORDING.noFork;
 
+const keyOf = (name) => String(name ?? '').trim().toLowerCase();
+
 export const writeRules = {
+  // A party placed behind the decision says how the link is known; one only
+  // inferred is an intel question until it's found out.
+  stakeholders: z.array(stakeholder).superRefine((list, ctx) => {
+    list.forEach((s, i) => {
+      if (s.layer && !s.evidence) {
+        ctx.addIssue({ code: 'custom', path: [i, 'evidence'], message: `"${s.name}" is placed as ${s.layer}: say how that's known (documented or reported). A link only inferred goes in intel as a question to find out, not here` });
+      }
+      (s.reliesOn ?? []).forEach((n, k) => {
+        if (keyOf(n) === keyOf(s.name)) ctx.addIssue({ code: 'custom', path: [i, 'reliesOn', k], message: `"${s.name}" can't rely on itself` });
+      });
+    });
+  }),
+  systemsNotes: systemsNotes.superRefine((n, ctx) => {
+    const seen = new Set();
+    (n.cog?.requirements ?? []).forEach((r, i) => {
+      if (seen.has(keyOf(r.label))) ctx.addIssue({ code: 'custom', path: ['cog', 'requirements', i, 'label'], message: `"${r.label}" is listed twice; each requirement once, so a plan line can name it` });
+      seen.add(keyOf(r.label));
+    });
+  }),
   plan: plan.superRefine((p, ctx) => {
     if (p.linesOfOperation.filter((l) => l.focus).length > 1) {
       ctx.addIssue({ code: 'custom', path: ['linesOfOperation'], message: 'only one line can carry focus: true' });
@@ -701,7 +776,19 @@ export function reconcileGoal(data) {
       warnings.push(`riskNote "${r.item}": dependsOn "${r.dependsOn}" matches no people or stakeholders name`);
     }
   }
+  for (const s of data.stakeholders) {
+    for (const n of s.reliesOn ?? []) {
+      if (!names.has(n)) warnings.push(`stakeholder "${s.name}": reliesOn "${n}" matches no people or stakeholders name`);
+    }
+  }
+  const requirements = new Set((data.systemsNotes?.cog?.requirements ?? []).map((r) => r.label));
+  for (const r of data.systemsNotes?.cog?.requirements ?? []) {
+    if (r.heldBy && !names.has(r.heldBy)) warnings.push(`requirement "${r.label}": heldBy "${r.heldBy}" matches no people or stakeholders name`);
+  }
   for (const line of data.plan?.linesOfOperation ?? []) {
+    if (line.hits && !requirements.has(line.hits)) {
+      warnings.push(`lineOfOperation "${line.label}": hits "${line.hits}" is no longer a requirement in systemsNotes.cog; rerun systems or rewrite the line`);
+    }
     for (const a of line.nextActions) {
       if (a.to && !names.has(a.to)) warnings.push(`task "${a.action}": to "${a.to}" matches no people or stakeholders name`);
     }

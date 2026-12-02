@@ -78,6 +78,18 @@ For each system:
 
 Flag if an opposing system isn't identifiable from what's known — recommend a web search to resolve it, where the tool is present. Don't fabricate an adversary where the real constraint is just time, money, or attention.
 
+**Look behind the visible opponent.** The party making the decision is often not the
+system whose strength matters: an MP votes as the coalition needs, a store manager as
+head office does, a recruiter as the hiring manager wants. If `stakeholders` carries a
+`layer` (`front`, `handler`, `puppeteer`, from the `power` skill or the user), analyse
+the system the deeper layers keep running, not the front. Ask: what does the whole
+arrangement need to keep working, and who supplies it? Name each requirement as a short
+thing the system can't do without ("tender money", "the landlord's lender", "votes
+delivered in blocs"), and say who supplies it when that's known. Name the opponent's
+own reaction to a push against each one (give way, crack down, offer a seat at a
+table, discredit, change the subject): a requirement it defends hardest is often the
+one that matters most.
+
 ---
 
 ### 3. PMESII Assessment
@@ -197,7 +209,15 @@ the conclusion.
 
 ### 10. Update the Goal
 
-Call `write_section` on `systemsNotes` with the Schwerpunkt recommendation and any critical findings (top CV, top second/third order risk, culminating point if visible). Call `append_log` with one note on what changed this pass, not a summary of the section the page already shows. Keep the full assessment in the conversation — the goal holds the current read, not the whole analysis.
+Call `write_section` on `systemsNotes` with the Schwerpunkt recommendation and any critical findings (top CV, top second/third order risk, culminating point if visible).
+
+When an opposing system was identified, also write its centre of gravity as `cog`:
+`of` (whose system), `label` (what its strength rests on, one line), and 1 to 6
+`requirements`, each `{label, heldBy?, vulnerable, detail?}`. `label` is 40 characters
+or less, because a plan line that works on a requirement names it verbatim in `hits`,
+so keep each label stable across reruns. `heldBy` is a `people` or `stakeholders` name,
+verbatim; a supplier not yet on the map goes to `stakeholders` first, or leave
+`heldBy` out. `vulnerable: true` only for a requirement that can actually give. Call `append_log` with one note on what changed this pass, not a summary of the section the page already shows. Keep the full assessment in the conversation — the goal holds the current read, not the whole analysis.
 
 - `schwerpunkt` (required, max 120 chars): the single point of leverage and why
 - `rationale` (optional, max 120 chars): one sentence on what CV this attacks or what CC this builds

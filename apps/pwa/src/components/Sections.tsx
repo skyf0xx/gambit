@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react';
-import { rendererForSection, isEditableLine, taskState, milestoneReached, afterThen, occurrenceOf, streakOf, NEXT_ACTIONS_MAX } from '@gambit/core';
+import { rendererForSection, isEditableLine, taskState, milestoneReached, afterThen, occurrenceOf, streakOf, NEXT_ACTIONS_MAX, LAYERS, RESPONSES } from '@gambit/core';
 import { setLineStatus, addMove, markTaskReplied, settleFork } from '../lib/edits';
 import { useSession } from '../lib/session';
 import { useLineMark, useMarksContext } from './marks/context';
@@ -707,6 +707,13 @@ function PlanStack({ lines, goalId, editable }: { lines: Any[]; goalId: string; 
 
     return (
       <>
+        {l.hits && (
+          // A dilemma line names the requirement it works on, in the margin.
+          <p className="text-[14px] leading-5 text-graphite">
+            <PencilWord className="text-[18px]">{t('page.dilemma.hits', { requirement: l.hits })}</PencilWord>
+            {l.leverage && <> · {t(`values.leverage.${l.leverage}`)}</>}
+          </p>
+        )}
         {l.blocker && <p className="text-[14px] text-graphite">{t('page.blocked', { blocker: l.blocker })}</p>}
         <ol className="space-y-1.5">
           {Array.from({ length: steps.length + 1 }, (_, k) => {
@@ -756,6 +763,7 @@ function PlanStack({ lines, goalId, editable }: { lines: Any[]; goalId: string; 
   const flag = alarm(lines[open].status);
   return (
     <div className="space-y-2">
+      <DilemmaGrid lines={lines} open={open} onPick={setPicked} />
       <div
         ref={stripRef}
         role="tablist"
@@ -808,6 +816,56 @@ function PlanStack({ lines, goalId, editable }: { lines: Any[]; goalId: string; 
   );
 }
 
+/** The campaign's dilemmas side by side: one row per line that hits a
+ * requirement, one column per move the other side can make, each cell the
+ * answer that's ready for it. A dash is a cell with nothing ready yet; the
+ * due list does the asking, not the page. Shown once two lines are
+ * dilemmas, since one is just its line. A row's name opens its line. */
+function DilemmaGrid({ lines, open, onPick }: { lines: Any[]; open: number; onPick: (li: number) => void }) {
+  const rows = lines.map((l, li) => ({ l, li })).filter(({ l }) => l.hits);
+  if (rows.length < 2) return null;
+  const answer = (l: Any, r: string) => l.nextActions.find((a: Any) => a.status !== 'dropped' && a.if && 'event' in a.if && a.if.response === r);
+  return (
+    <div className="space-y-1.5 pb-2">
+      <GroupLabel>{t('page.dilemma.heading')}</GroupLabel>
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[560px] border-collapse text-left text-[14px] leading-5">
+          <thead>
+            <tr className="border-b border-card-rule">
+              <th scope="col" className="py-1.5 pr-3 font-normal text-graphite">{t('page.dilemma.line')}</th>
+              {RESPONSES.map((r) => (
+                <th key={r} scope="col" className="py-1.5 pr-3 font-normal">
+                  <PencilWord className="text-[17px] text-graphite">{t(`values.response.${r}`)}</PencilWord>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(({ l, li }) => (
+              <tr key={li} className="border-b border-dotted border-card-rule align-top">
+                <th scope="row" className="py-1.5 pr-3 text-left font-normal">
+                  <button type="button" aria-pressed={li === open} className={`text-left text-ink underline-offset-2 hover:underline ${li === open ? 'font-medium' : ''}`} onClick={() => onPick(li)}>
+                    {l.label}
+                  </button>
+                  <div className="text-graphite">{l.hits}</div>
+                </th>
+                {RESPONSES.map((r) => {
+                  const a = answer(l, r);
+                  return (
+                    <td key={r} className={`py-1.5 pr-3 ${a?.if?.happened ? 'font-medium' : ''}`}>
+                      {a ? a.action : <><span aria-hidden="true" className="text-graphite">—</span><span className="sr-only">{t('page.dilemma.none')}</span></>}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
 const POWER_RANK: Record<string, number> = { high: 0, med: 1, low: 2 };
 const powerWord = (p: string) => t(`values.power.${p}`);
 
@@ -820,7 +878,7 @@ function Stance({ s }: { s: Any }) {
  * single line of what matters now. The reasoning behind it (how to reach
  * them, why, their power when it isn't the tag) stays folded until the row
  * is tapped, so the page scans as a list of names, not a wall of notes. */
-function PersonRow({ goalId, path, alias, name, tag, main, more }: { goalId: string; path: string; alias?: string; name: string; tag: string; main: ReactNode; more: ReactNode[] }) {
+function PersonRow({ goalId, path, alias, name, tag, main, more, unproven = false }: { goalId: string; path: string; alias?: string; name: string; tag: string; main: ReactNode; more: ReactNode[]; unproven?: boolean }) {
   const [open, setOpen] = useState(false);
   const extra = more.filter(Boolean);
   // The whole row opens, not only the word; it stands aside for anything
@@ -834,7 +892,9 @@ function PersonRow({ goalId, path, alias, name, tag, main, more }: { goalId: str
     <li className={extra.length > 0 ? 'cursor-pointer' : ''} onClick={extra.length > 0 ? onRowClick : undefined}>
       <div className="flex items-baseline justify-between gap-3">
         <Line goalId={goalId} path={path} alias={alias}>
-          <span className="font-medium text-ink">{name}</span>
+          {/* Ink for a link on record, pencil for one only reported. */}
+          <span className={`font-medium ${unproven ? 'pencil' : 'text-ink'}`}>{name}</span>
+          {unproven && <span className="sr-only"> ({t('page.evidence.reported')})</span>}
         </Line>
         <PencilWord className="shrink-0 text-graphite">{tag}</PencilWord>
       </div>
@@ -848,6 +908,28 @@ function PersonRow({ goalId, path, alias, name, tag, main, more }: { goalId: str
       </div>
       {open && <div className="anim-rise">{extra.map((m, i) => <Detail key={i}>{m}</Detail>)}</div>}
     </li>
+  );
+}
+
+/** The opposing side's centre of gravity: what its strength rests on, and
+ * the requirements it can't do without, each with who supplies it. The ones
+ * that can give carry a pencilled note. */
+function CentreOfGravity({ cog }: { cog: Any }) {
+  return (
+    <div className="space-y-1.5 pt-2">
+      <h3 className="text-[14px] leading-5 text-graphite">{t('page.cog.heading', { of: cog.of })}</h3>
+      <div className="font-medium text-ink">{cog.label}</div>
+      <ul className="space-y-1.5 text-[17px] leading-[27px]">
+        {cog.requirements.map((r: Any, i: number) => (
+          <li key={i}>
+            <span>{r.label}</span>
+            {r.heldBy && <span className="ml-2 text-[14px] text-graphite">{t('page.cog.heldBy', { name: r.heldBy })}</span>}
+            {r.vulnerable && <PencilWord className="ml-2 text-[18px] text-ink">{t('page.cog.weak')}</PencilWord>}
+            <Detail>{r.detail}</Detail>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
@@ -886,7 +968,7 @@ export function PeopleBody({ goalId, people: storedPeople, stakeholders: storedS
     .map((s, j) => ({ s, j }))
     .filter(({ j }) => !claimed.has(j))
     .sort((a, b) => (POWER_RANK[a.s.power] ?? 3) - (POWER_RANK[b.s.power] ?? 3));
-  const otherRows = others.map(({ s, j }) => (
+  const otherRow = ({ s, j }: { s: Any; j: number }) => (
     <PersonRow
       key={`s${j}`}
       goalId={goalId}
@@ -894,18 +976,31 @@ export function PeopleBody({ goalId, people: storedPeople, stakeholders: storedS
       name={s.name}
       tag={powerWord(s.power)}
       main={<Stance s={s} />}
-      more={[t('page.via', { via: s.via }), s.detail]}
+      unproven={s.evidence === 'reported'}
+      more={[
+        s.reliesOn?.length > 0 && <span className="text-graphite">{t('page.reliesOn', { names: s.reliesOn.join(', ') })}</span>,
+        s.evidence === 'reported' && <span className="text-graphite">{t('page.evidence.reported')}</span>,
+        t('page.via', { via: s.via }),
+        s.detail,
+      ]}
     />
-  ));
+  );
+  // With a power map, the others read in layers: who's out front, who's
+  // behind them, who's behind it all. Anyone unplaced stays under "also".
+  const layered = others.some(({ s }) => s.layer);
+  const groups = layered
+    ? [...LAYERS.map((layer) => ({ key: layer, label: t(`page.layer.${layer}`), list: others.filter(({ s }) => s.layer === layer) })),
+      { key: 'also', label: t('page.alsoSay'), list: others.filter(({ s }) => !s.layer) }]
+    : [{ key: 'also', label: rows.length > 0 ? t('page.alsoSay') : '', list: others }];
   return (
     <div className="space-y-5 text-[17px] leading-[27px]">
       {rows.length > 0 && <ul className="space-y-3">{rows}</ul>}
-      {otherRows.length > 0 && (
-        <div className="space-y-1.5">
-          {rows.length > 0 && <h3 className="text-[14px] leading-5 text-graphite">{t('page.alsoSay')}</h3>}
-          <ul className="space-y-3">{otherRows}</ul>
+      {groups.filter((g) => g.list.length > 0).map((g) => (
+        <div key={g.key} className="space-y-1.5">
+          {g.label && <h3 className="text-[14px] leading-5 text-graphite">{g.label}</h3>}
+          <ul className="space-y-3">{g.list.map(otherRow)}</ul>
         </div>
-      )}
+      ))}
     </div>
   );
 }
@@ -1017,6 +1112,7 @@ export function SectionBody({ k, data: stored, goalId, editable }: { k: keyof Go
             </li>
           ))}
         </ol>
+        {data.cog && <CentreOfGravity cog={data.cog} />}
       </div>
     );
   }

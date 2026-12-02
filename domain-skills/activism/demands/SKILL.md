@@ -43,7 +43,8 @@ demand recorded earlier lives there), `intel` and `log`. If a lead demand alread
 this run tests it against what has changed (an offer, a defeat, a new decision-maker),
 not starting over.
 
-Read with read_skill_file('demands', 'issue-test.md') before step 4.
+Read with read_skill_file('demands', 'issue-test.md') before step 4, and with
+read_skill_file('demands', 'after-win.md') before step 6.
 
 ### 2. From Problem to Issue
 
@@ -113,6 +114,9 @@ Before the fight, while heads are cool:
 - **What happens on winning**: claim it publicly, celebrate with everyone who took part,
   and name the next demand. A win that isn't claimed becomes "they were always going to
   do that".
+
+after-win.md has the rest: the concession traps to list in advance, a win that is
+measurable and paid first, and the next demand set before this one is granted.
 
 If an offer has already arrived, work it here, then hand to `negotiate` for the talk
 itself.

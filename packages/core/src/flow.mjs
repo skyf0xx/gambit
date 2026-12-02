@@ -282,6 +282,9 @@ export function staleSections(goal, skills) {
   return out;
 }
 
+const FIRST_RESPONSES = ['repress', 'coopt'];
+const RESPONSE_WORDS = { repress: 'crack down', coopt: 'offer a seat at the table' };
+
 /**
  * What the goal says is due, most pressing first: `why` tells the model,
  * `todo` is the same item as an action the page offers the user, and
@@ -332,6 +335,17 @@ export function suggestSkills(goal, today, skills = []) {
     const toward = (step.after ?? []).map((id) => byId.get(id)).filter(Boolean);
     if (toward.length && toward.every((t) => t.status === 'dropped')) {
       out.push({ skill: 'plan', why: `every move toward "${step.label}" was dropped`, todo: `Find a new way to: ${step.label}`, say: { id: 'newWay', label: step.label } });
+    }
+  }
+  // A dilemma line (one that hits a requirement) needs an answer ready for
+  // the two moves an opponent reaches for first: cracking down and offering
+  // a seat at a table. Without one, the line's tempo is the opponent's.
+  for (const line of goal.plan?.linesOfOperation ?? []) {
+    if (!line.hits || line.status === 'done') continue;
+    const answered = new Set(line.nextActions.filter((a) => a.status !== 'dropped' && a.if && 'event' in a.if).map((a) => a.if.response));
+    const missing = FIRST_RESPONSES.find((r) => !answered.has(r));
+    if (missing) {
+      out.push({ skill: 'plan', why: `"${line.label}" has no answer ready if they ${RESPONSE_WORDS[missing]}`, todo: `Ready an answer if they ${RESPONSE_WORDS[missing]}: ${line.label}`, say: { id: missing === 'repress' ? 'answerRepress' : 'answerCoopt', label: line.label } });
     }
   }
   const questions = (goal.intel ?? []).filter((q) => q.status === 'open' && due(q.by)).length;

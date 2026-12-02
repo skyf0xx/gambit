@@ -53,6 +53,27 @@ Move each group one step left. Most campaigns spend their time talking to active
 who are already there, and arguing with active opponents, who won't move. The ground is
 the middle three columns.
 
+## Pillars outside and pillars captured
+
+- **Outside pillars**: lenders, bondholders, donor governments, foreign partners, an
+  international body whose programme the target follows. When the target's own
+  constraint comes from outside, a campaign that maps only domestic groups misses where
+  the pressure is decided. Check who pays for the target's choice to cost less (see
+  `power`'s dependencies).
+- **Captured pillars**: a group whose leadership is already part of the target's deal
+  (a union federation whose head sits in government, a church hierarchy that gets
+  contracts). Its leadership won't move; its members might. Work the branches and the
+  rank and file, not the top.
+
+## Security forces decide showdowns
+
+Where a campaign confronts a government head-on, the security forces' loyalty usually
+decides it (Nepstad; Chenoweth & Stephan). Bangladesh's army declining to fire in 2024
+ended the government; Belarus's forces staying loyal in 2020 ended the uprising. Watch
+for signs of loyalty shifting (refusals, slow enforcement, retired officers speaking
+out, families of serving officers at actions), and choose tactics that make defection
+easier, never harder: no violence, no humiliation, appeals to them as neighbours.
+
 ## Signs a pillar is shifting
 
 - People inside it start saying in private what the campaign says in public.

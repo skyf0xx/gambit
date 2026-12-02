@@ -22,6 +22,8 @@
   "checkFork": "Check: {event}",
   "linkMilestones": "Link milestones to their moves",
   "newWay": "Find a new way to: {label}",
+  "answerRepress": "Ready an answer if they crack down: {label}",
+  "answerCoopt": "Ready an answer if they offer a seat at the table: {label}",
   "answerQuestions": { "one": "Answer an open question", "other": "Answer {count} open questions" },
   "recordTalk": "Record how the talk with {name} went",
   "recordTalks": "Record how {count} talks went",

@@ -22,6 +22,8 @@
   "checkFork": "Verificare: {event}",
   "linkMilestones": "Collegare i traguardi alle loro mosse",
   "newWay": "Trovare un nuovo modo per: {label}",
+  "answerRepress": "Prepara una risposta se reprimono: {label}",
+  "answerCoopt": "Prepara una risposta se offrono un posto al tavolo: {label}",
   "answerQuestions": { "one": "Rispondere a una domanda aperta", "other": "Rispondere a {count} domande aperte" },
   "recordTalk": "Registrare com’è andato il colloquio con {name}",
   "recordTalks": "Registrare come sono andati {count} colloqui",

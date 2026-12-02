@@ -47,7 +47,9 @@ Read the goal, `decisions` (the lead demand), `people`, `stakeholders`, `capacit
 `experiments` (earlier structure tests), `intel` and `log`.
 
 Read with read_skill_file('organizing', 'structure.md') before step 3, and with
-read_skill_file('organizing', 'conversation.md') before step 5.
+read_skill_file('organizing', 'conversation.md') before step 5. For a movement that
+organizes online or refuses named leaders, read with
+read_skill_file('organizing', 'networks.md') before step 7.
 
 ### 2. Diagnose: Organizing or Mobilizing?
 

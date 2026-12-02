@@ -74,6 +74,7 @@ execution sequence, grouped by what kind of move it makes.
 |---|---|
 | `threat` | red-team the plan, assess network exposure |
 | `premortem` | prospective hindsight — stipulate failure, explain it backwards |
+| `wargame` | play the plan turn by turn against an opponent who adapts, judge each round, replay with the fixes |
 | `exposure` | personal legal / financial / professional / safety risk |
 | `capacity` | operator's real hours, money, energy, runway |
 
@@ -115,8 +116,10 @@ gets every shape.
 | `business` | `positioning` | who it's for, against what alternative, and why — Dunford; the switch interview for the job customers hire it for — Christensen, Moesta |
 | `business` | `pricing` | willingness to pay, leaders/fillers/killers, price and model — Ramanujam |
 | `business` | `distribution` | product-market fit check, then Bullseye channel tests — Ellis, Weinberg & Mares |
+| `activism` | `power` | who the visible decision serves: the money, agenda and appointments behind it, sorted into front, handlers and puppeteers, every link graded by evidence |
 | `activism` | `demands` | a problem cut to one winnable demand, a named target, and what counts as a win |
 | `activism` | `pillars` | the groups the target's power rests on, and which one to move a step |
+| `activism` | `campaign` | every dilemma per requirement of the opposing centre of gravity, ranked; the strongest run at once, the rest held as reserves; each checked against the doctrine, handed to `plan` |
 | `activism` | `tactics` | actions by the pillar they hit: protest, non-cooperation, intervention; dilemma actions |
 | `activism` | `organizing` | organizing over mobilizing: the chart, organic leaders, the one-to-one, structure tests |
 | `activism` | `message` | the core frame for the persuadable middle, and the messengers who carry it |
@@ -130,15 +133,34 @@ gets every shape.
 | `health` | `practice` | practice at the edge of ability with a feedback source, or study built on retrieval and spacing — Ericsson, Brown, Roediger & McDaniel |
 
 The activism pack holds to nonviolent means, for any cause: its skills
-don't plan violence, threats, or the targeting of private people. Its
-depth lives in each skill's reference files (`issue-test.md`, `methods.md`,
-`structure.md` and the rest), read with `read_skill_file` at the step that
-needs them.
+don't plan violence or threats. Powerful people and organizations are fair
+targets for exposure and lawful pressure for what they do in their role
+(their companies, contracts, votes, board seats, funding, acts in office),
+never their homes, families or private lives, and ordinary people aren't
+targets at all. Its depth lives in each skill's reference files
+(`issue-test.md`, `methods.md`, `structure.md` and the rest), read with
+`read_skill_file` at the step that needs them.
+
+The pack runs on systems thinking rather than conventional protest. `power`
+maps who the visible decision serves, on graded evidence; `systems` finds
+the centre of gravity of that arrangement and its requirements; `campaign`
+lists every dilemma that could hit each vulnerable requirement, ranks them,
+runs the strongest at once (stacked on the requirement it concentrates
+on) and holds the rest as reserves that launch when the target defuses
+one, so every response the target makes costs it something; `wargame` (core) plays it
+against the target's best counters. Its doctrine (`campaign/doctrine.md`)
+holds every move to seven tests: would the target recommend it to us (then
+it's a steam valve), which requirement it hits, who pays for it, a rule
+that binds the target over a channel it controls, capture from both the
+government and the opposition, take the benefit but refuse the trade, and
+people not institutions.
 
 Pack skills own no key. Each writes into keys the core already has
 (`decisions`, `intel`, `experiments`, `courses`, `stakeholders`,
 `riskNotes`, `log`), keeping the other entries; `riskNotes` takes
-`source: backfire` beside `threat` and `premortem`.
+`source: backfire` beside `threat`, `premortem` and `wargame`. `campaign`
+records its design as a `decisions` entry and hands its dilemmas to `plan`
+as a `FOR PLAN` block, like the health pack's routines.
 
 The health pack's skills design routines, and a routine lives in the plan
 as repeating tasks. They still don't write `plan`. Each records its design
@@ -217,6 +239,9 @@ supply `forecast` and `premortem`. Lean experimentation supplies
 Skills that look adjacent are kept separate because they ask genuinely
 different questions, and collapsing them loses the distinct one:
 
+- `threat` red-teams the plan once, standing still; `wargame` plays it
+  against an opponent who adapts, round by round, and replays it with the
+  fixes.
 - `threat` red-teams from outside; `premortem` stipulates failure and reasons
   backwards. The second reliably surfaces what the first misses.
 - `threat` covers exposure of the effort; `exposure` covers exposure of the
@@ -253,7 +278,7 @@ loop. Each skill declares its phase in its frontmatter (`phase:`).
 | 3 | `direct` | Where do we push, and how hard? | `strategy` | a focus is set (`posture`, or a `strategy` log entry with a focus) |
 | 4 | `develop` | What are the real routes? | `options`, `decide` | a course is `chosen`; needed only for an `influence` goal with no plan yet, or courses with none chosen |
 | 5 | `plan` | What happens, in what order, and what if it stalls? | `plan` | a plan whose focus line carries a conditional task (an escalation or a fork) |
-| 6 | `stress` | How does it fail, and what does it cost the user? | `threat`, `premortem`, `exposure` | a `threat` risk, if the goal rests on others or the plan escalates; an `exposure` entry, if a `power` escalation is still to go |
+| 6 | `stress` | How does it fail, and what does it cost the user? | `threat`, `premortem`, `exposure`, `wargame` | a `threat` risk, if the goal rests on others or the plan escalates; an `exposure` entry, if a `power` escalation is still to go |
 | 7 | `run` | What happened, what now? | `sitrep`, `comms`, `negotiate`, `forecast`, `experiment`, `review`, `eval` | never: it loops back to `direct` on a review, a stale focus, or a branch taken |
 
 `onboard`, `brief`, `elicit` and `brainstorm` sit outside the cycle (`phase: any`).
@@ -328,7 +353,8 @@ reply with nothing recorded of what they said, a fork past its `by` with
 its event unsettled, a milestone whose every task was dropped, open
 `intel` questions due, a `prep` talk
 past its date with no outcome, decisions to review, a deadline within 14
-days with no premortem risk. Then the method's next phase. Then the reviews
+days with no premortem risk, a dilemma line with no answer ready for a
+crackdown or a co-option. Then the method's next phase. Then the reviews
 that keep a running goal honest: a stale focus, an overdue `eval`,
 unchecked or stale capacity. Last, any section built before one of its
 `reads` changed.
@@ -381,6 +407,34 @@ frontmatter above; the owners are:
 - `intel` ← `recon`
 - `courses` ← `options`
 - `prep` ← `negotiate`
+
+A power map runs through three keys, all optional fields, so a goal
+without one reads as before:
+
+- A `stakeholders` entry can carry `layer` (`front`, `handler`,
+  `puppeteer`: where it sits behind the decision), `reliesOn` (up to 3
+  people or stakeholders names it depends on) and `evidence`
+  (`documented` or `reported`). An entry with a `layer` must say its
+  evidence; a link only inferred is an `intel` question, not an entry.
+  `writeSection` refuses a `reliesOn` name that isn't on the map.
+- `systemsNotes.cog` is the opposing system's centre of gravity: `of`
+  (whose), `label` (what its strength rests on) and 1 to 6
+  `requirements`, each `{label, heldBy?, vulnerable, detail?}`, `heldBy`
+  a name on the map. `systems` writes it.
+- A plan line with `hits` is a dilemma: it names one of those
+  requirements verbatim (a skill write naming any other is refused), with
+  `leverage`, Meadows' rank of where it intervenes (`parameter` up to
+  `paradigm`). Its forks carry `if.response` (`concede`, `repress`,
+  `coopt`, `smear`, `field`): which of the opponent's moves each answers.
+  The due list asks for an answer to `repress` and `coopt` on every open
+  dilemma line until it has one.
+
+`reconcileGoal` warns when a `reliesOn`, a `heldBy` or a `hits` outlives
+what it points at. The People page reads stakeholders in layers, a
+reported link in pencil and a documented one in ink; the systems card
+lists the requirements, marking the ones that can give; and the plan
+shows its dilemma lines side by side as a grid of answers once there are
+two of them.
 
 A few skills also write a key they don't own, for one narrow purpose:
 `plan` sets each success criterion's `lineOfOperation`, and `stakeholders`
@@ -697,6 +751,10 @@ every goal write — same treatment, read them rather than duplicating them.
   provider kind, a skill or key name, a status), never goal text, chat
   text, a person's name or the key. Only Vercel builds carry the website id
   (`vite.config.ts`); other builds send nothing.
+- The skill catalogue is bundled as raw text into a chunk of its own
+  (`skills`, `vite.config.ts`), so neither it nor the app code outgrows the
+  service worker's 2 MiB precache limit. A build that warns an asset
+  "won't be precached" has broken offline use.
 - Deploy is Vercel: the root `vercel.json` sets build and routing. Its CSP
   header must match the CSP the build itself emits — a test enforces this,
   so a change to one requires the matching change to the other.

@@ -73,6 +73,11 @@ Prompts to work through:
 - Who benefits if this fails? Rivals, incumbents, anyone whose position it threatens.
 - Who is watching and will form a view — media, a regulator, a membership base?
 - Who is currently indifferent but wouldn't be if this got bigger?
+- Who decides what the decider decides? Behind a visible decider there is often a
+  handler (a party whip, head office, a budget holder), and behind that, someone whose
+  needs the whole arrangement serves (a lender, a major client, a donor). Follow the
+  money, the agenda (what option never reaches the table, and who keeps it off) and the
+  appointments. Name them only on evidence; a hunch is a question for `recon`.
 
 ### 3. Position vs. Interest
 
@@ -164,6 +169,9 @@ Each stakeholder entry must have:
 - `stanceTarget` (required, max 40 chars): realistic best achievable stance
 - `via` (required, max 120 chars): what would actually move them to target stance
 - `detail` (optional, max 280 chars): hover tooltip in the visual layer — the underlying interest or history behind their stance, not a restatement of `via`. Fill in only when worth preserving.
+- `layer` (optional): where they sit behind the decision — `front` (the visible decider), `handler` (decides what the decider decides), `puppeteer` (whose needs the arrangement serves). Leave it out when the field is flat.
+- `reliesOn` (optional, up to 3): the names, verbatim, of other entries here or in `people` that they depend on (their lender, their whip, their biggest client).
+- `evidence` (required with `layer`): `documented` (records, filings, court papers) or `reported` (credible journalism). A link only inferred is not an entry yet: put it in `intel` as a question with a way to find out.
 
 ```json
 {
