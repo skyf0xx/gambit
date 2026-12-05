@@ -54,12 +54,12 @@ their peers. Shooting a crowd backfires, so the modern playbook avoids it:
 
 ## Smears: warn before they land
 
-Fact-checking loses to a flood of lies (RAND calls it the "firehose of falsehood").
-Warning people about a smear before it arrives works better (van der Linden's
-prebunking research). The target's smears are predictable: "foreign-funded",
+A correction after the fact helps a little and wins back no one. Warning people about a
+smear before it arrives blunts it (van der Linden's prebunking research). The target's smears are predictable: "foreign-funded",
 "tribal", "rioters", "paid agitators". Name them in public before the target uses
 them: "they will say we're paid; here is where our money comes from". When the smear
-arrives, people recognize it.
+arrives, people recognize it. Warn about the trick, not only the line, so the warning
+covers smears nobody predicted, and repeat it every week or two: it fades.
 
 ## When the field changes
 

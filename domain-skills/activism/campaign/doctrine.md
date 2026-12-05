@@ -18,7 +18,11 @@ once they were channelled into formal politics. Marcuse called the permitted dis
 
 A channel move passes only as a deliberate **setup**: used in public to show it leads
 nowhere, with the escalation it earns named in advance. Kenya's MPs passing the Finance
-Bill after a week of calls made the betrayal visible and drove the next turnout.
+Bill after thousands had called them made the betrayal visible and drove the next turnout.
+
+One channel is worth knowing as a real lever: an undecided representative, pressed by
+their own constituents, each with a personal reason, on one vote still to come. That
+moves votes. The same call to a member who's whipped or already decided is a valve.
 
 ## 2. The requirement test
 

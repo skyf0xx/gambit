@@ -18,8 +18,8 @@ Four pools, and the one with the most room left goes first:
 2.2 million votes behind. Some 33 million people had stayed home despite compulsory
 voting. Between the rounds he added about 10.4 million votes to his opponent's 3.7
 million, abstention fell from 21.1% to 19.2%, and he won the runoff 51.79% to 48.21%,
-the first candidate since 1985 to come from second place. His campaign aimed at
-people who had stayed home, on the cost of living and his social programmes.
+the first candidate since the return to democracy to come from second place. His
+campaign aimed at people who had stayed home.
 
 A first-round lead isn't momentum. Ask where each side can still find votes. A side
 near its ceiling has none left; a side with a large pool of people who stay home does.

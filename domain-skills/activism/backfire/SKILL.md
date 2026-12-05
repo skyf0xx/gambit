@@ -100,8 +100,9 @@ If it already happened: account first, then response. What happened, to whom, wh
 evidence exists, who is still held, who is hurt. Then work steps 2 and 3 fast, and
 look for the moment to answer with a bigger, calmer, more dignified action: a vigil, a
 silent march, a mass turnout of the kinds of people the target called extremists.
-Repression that meets discipline and numbers is the commonest way a campaign grows
-fastest.
+Repression grows a campaign when it meets discipline, numbers and proof people can
+see; without them, it works. Have a form of action ready that keeps going under a ban
+(a stay-home, a boycott).
 
 ### 6. Show the Read, Then Commit
 

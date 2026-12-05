@@ -25,12 +25,13 @@ For any hard question, prepare four boxes before talking to the press:
 | What they say about us | What they say about themselves |
 
 Then answer every question from the top-left box, and bridge back to it: "What matters
-here is…". Know the bottom row so nothing surprises you; never repeat it.
+here is…". Know the bottom row so nothing surprises you; repeat it only to correct it, once.
 
 ## Testing
 
-- Test with the persuadable middle. Supporters' reactions are useless: they like
-  everything, and they like most the lines that put others off.
+- Count what people do, never what they say they like. Supporters like everything,
+  but a counted test ranks lines much the same in any group, so test wherever you can
+  get numbers, and let the count pick: gut feel, even an expert's, often picks wrong.
 - Two versions, one difference, a count. Flyers with different sign-up links, two
   posts on the same day to similar audiences, two door scripts in two streets.
 - Decide in advance what result picks the winner.

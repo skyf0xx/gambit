@@ -87,7 +87,7 @@ Disrupt the situation directly, or build the alternative. Highest leverage and r
 5. Have the story ready both ways: "they let us, so…" and "they stopped us, so…".
 
 Examples of the pattern: marching to the sea to make banned salt; serving free meals in
-a park where feeding the homeless was banned; reading the names of the dead outside a
+a park where the city restricted feeding the homeless; reading the names of the dead outside a
 ministry; teaching a lesson on the steps of a closed school; planting a garden on land
 earmarked for sale.
 
@@ -117,8 +117,8 @@ So a tactic is also judged by whether it lowers the cost of the next person join
 - **Low-risk reveals**: pot-banging at a set hour, a stay-home day, a colour or symbol
   in a window, a car-horn minute. Each shows how many agree, at almost no risk, and
   lowers everyone's threshold.
-- **Counts made visible**: publish the street-by-street count, so people see they're
-  not alone.
+- **Counts made visible**: publish the street-by-street count once it's big or
+  growing, so people see they're not alone. A small count tells them they are.
 - **The march's one real job**: showing a wavering pillar (soldiers, officials, a
   party's MPs) that it won't stand alone if it defects. A march with that job, timed to
   that moment, is worth holding. One whose job is "showing our anger" isn't.

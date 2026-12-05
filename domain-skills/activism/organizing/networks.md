@@ -10,7 +10,9 @@ organizing. The years built what wins: trust, ways to decide, people who can
 negotiate, the ability to change tactics. A movement that skips them hits a wall at the
 first setback, unable to decide its next move: a "tactical freeze". Its crowds also
 prove less commitment, because joining cost little, and the target knows it. Chenoweth
-finds this is a large part of why nonviolent campaigns have won less often since 2010.
+finds nonviolent campaigns have won less since 2010 (under a third, from two-thirds in
+the 1990s) because crowds got smaller and thinner, leaned on marches over strikes and
+boycotts, and more often had a violent fringe.
 
 ## Authenticated anonymity
 

@@ -5,10 +5,9 @@ person; a rung that feeds nothing is busywork.
 
 Three findings behind the ladder:
 
-- **Small asks lead to big ones.** People who agreed to a small request agree to a
-  larger one far more often (Freedman & Fraser's foot-in-the-door studies, 1966).
-  Organizations that develop activists ask for a little, then more, and give people a
-  real role (Hahrie Han, *How Organizations Develop Activists*).
+- **Asks climb through people.** A small first ask lets anyone start. What moves them
+  up is someone they know asking again, and a real role (Hahrie Han, *How
+  Organizations Develop Activists*), more than the size of the first ask.
 - **People need to see the numbers, not the faces.** People hide what they think until
   they see enough others share it (Kuran, *Private Truths, Public Lies*); each person
   joins once enough others have (Granovetter's threshold models). A published count
@@ -74,8 +73,8 @@ those who take the risks.
 ## 5. Support in private (invisible)
 
 - Lend a car, a spare room, storage for banners; cook food someone else delivers; look
-  after the children of someone who will be visible. India's farmers held for 13 months
-  on community kitchens; Belgrade residents fed the student blockades.
+  after the children of someone who will be visible. India's farmers held for a year
+  on community kitchens; in Serbia, neighbours fed the student blockades.
 
 Feeds: endurance. Each person who's seen is held up by ten who aren't.
 
@@ -102,7 +101,8 @@ Feeds: the record rows, which survive bans and emergencies.
   overnight in occupied Ukraine.
 
 Feeds: the threshold of everyone who hears or sees the total. Publish the count
-(street by street, or a commissioned poll) so people see the numbers.
+(street by street, or a commissioned poll) once it's big or growing; a small count tells
+people to stay home.
 
 ## 8. Show you agree (seen by neighbours)
 
