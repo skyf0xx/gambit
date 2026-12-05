@@ -99,7 +99,8 @@ quiet version is the strong one.
 
 ### 5. Make the First Ask Tiny
 
-People who said yes to a small ask say yes to a bigger one later. For each sleeper
+A tiny first ask lets anyone start; the same trusted person asking again moves them
+up. For each sleeper
 group: the first ask (one rung, the lowest that feeds a row), the channel (a relative,
 a colleague, a neighbour beats a post: relational.md), and the next ask for those who
 did it, travelling by the same trusted channel.

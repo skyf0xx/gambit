@@ -97,10 +97,11 @@ into resources.
 ## Cases
 
 - **#GuptaLeaks (South Africa, 2017)**: amaBhungane's documents showed a family behind
-  ministers and state companies. The exposure broke the network and led to Zuma's fall.
+  ministers and state companies. The exposure fed the state-capture inquiry and the
+  party revolt that removed Zuma.
 - **La Línea (Guatemala, 2015)**: an investigation showed the customs fraud network
-  behind the president and vice-president; the #RenunciaYa protests had evidence, and
-  both resigned.
+  behind the president and vice-president; the #RenunciaYa protests had evidence. The
+  vice-president resigned within weeks, the president once Congress lifted his immunity.
 - **Kenya, Finance Bill 2024**: protesters beat the bill. The power map behind it ran
   through lender revenue targets, tender networks that consumed the spending, and an
   ethnic coalition held together by patronage. The government's real counter was a

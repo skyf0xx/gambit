@@ -103,7 +103,8 @@ In November 2024 the newly renovated canopy of Novi Sad's railway station fell a
 killed 16 people. Students blockaded their universities, refused named leaders, and
 led with demands anyone could check: publish every document on the reconstruction,
 prosecute those who attacked protesters. Lawyers, teachers and farmers joined, and the
-prime minister resigned in January 2025. The design below is illustrative: it mixes
+prime minister resigned in January 2025; in October 2026 the students' list won the
+snap election. The design below is illustrative: it mixes
 what the movement did with what the method would add.
 
 The opposing system: a ruling party that holds power through public-sector jobs,

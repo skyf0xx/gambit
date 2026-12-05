@@ -8,9 +8,9 @@ of it is usually the strongest too.
 
 A target's power works only while its staff, officers, contractors and members keep
 cooperating (Sharp; Helvey). Pillars rarely break in one public split. They loosen
-first: things done a little slower, by the book, without enthusiasm. When security
-forces decline to act, as Bangladesh's army did in 2024, it follows months of that
-quiet loosening.
+first: things done a little slower, by the book, without enthusiasm. The public break,
+when it comes, can be sudden: Bangladesh's generals decided overnight, in 2024, not to
+fire on the crowds.
 
 ## Forms of quiet refusal
 

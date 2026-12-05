@@ -15,9 +15,10 @@ trust.
 
 ## Deep canvassing
 
-Broockman & Kalla (*Science*, 2016) found that a single conversation of about ten
-minutes, built on exchanging stories without judgment, shifted views durably, where
-arguments and facts did not. Later studies replicated it on other issues. The shape:
+Broockman & Kalla found that a conversation of about ten minutes, built on exchanging
+stories without judgment, shifted views for months, on several issues, where the same
+talk with arguments alone did nothing. The shift per person is small, so it pays in
+numbers. Keep the story exchange; it's the part that works. The shape:
 
 1. **Ask, and listen**: where do they stand, and why? Don't argue.
 2. **Share a story**: a time the issue touched your life, or someone you love.

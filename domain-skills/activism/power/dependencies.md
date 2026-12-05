@@ -24,8 +24,9 @@ supplier: a lender who can walk away, a client with other choices, a board membe
 whose own reputation is on the line.
 
 **The J.P. Stevens campaign**: textile workers lost for years fighting the company
-directly. They won by targeting its lenders and insurers, above all MetLife, whose
-leaders sat on Stevens' board. The puppeteer's dependencies gave way first.
+directly. They won by targeting the banks and insurers tied to its board: directors
+were pushed off, and the union threatened to run its own slate in MetLife's
+policyholder election. The puppeteer's dependencies gave way first.
 
 ## Rules that bind each layer
 
@@ -47,6 +48,12 @@ it must obey whether it wants to or not:
   rights sanctions) for serious abuses, which reach their travel and assets abroad.
   Lawful pressure on officials for what they did in office; never their families.
 
+Complaint mechanisms (Inspection Panel, CAO, National Contact Points) can't compel, and
+few complaints end in a remedy. File to put the breach on record and raise the risk
+for lenders and investors, as one row among several, never the plan, and protect the
+people who file: retaliation is common. Sanctions bite on officials with assets,
+companies or travel abroad; hand the designating government a mapped network.
+
 ## Channel or rule?
 
 | Channel (the target controls it) | Rule (it binds the target) |
@@ -63,7 +70,7 @@ where the energy fades.
 ## Cases
 
 - **Jubilee 2000**: a movement aimed at the creditors rather than debtor governments
-  won large debt cancellations (the HIPC and MDRI programmes).
+  helped win large debt cancellations (the HIPC and MDRI programmes).
 - **Ecuador's debt audit (2008)**: an audit commission judged part of the debt
   illegitimate; the state bought those bonds back at about a third of their face value.
   A rule-based move against the structure layer.

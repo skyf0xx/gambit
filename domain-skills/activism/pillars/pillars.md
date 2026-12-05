@@ -64,12 +64,21 @@ the middle three columns.
   (a union federation whose head sits in government, a church hierarchy that gets
   contracts). Its leadership won't move; its members might. Work the branches and the
   rank and file, not the top.
+- **Rent pillars**: where the target's money comes from oil, a port, a mine or aid,
+  few people produce it and everyone else matters less to it. Ask who produces the
+  money: those workers, and the elites who live off it, are the pillar (Iran's oil
+  strikes of 1978).
 
 ## Security forces decide showdowns
 
 Where a campaign confronts a government head-on, the security forces' loyalty usually
 decides it (Nepstad; Chenoweth & Stephan). Bangladesh's army declining to fire in 2024
-ended the government; Belarus's forces staying loyal in 2020 ended the uprising. Watch
+ended the government; Belarus's forces staying loyal in 2020 ended the uprising.
+
+First ask three things. Do the forces live off the regime (pay, rents, posts kept for
+one group)? Are they tied to its past abuses? Do they believe it will survive (a
+foreign backer, loyal parallel units)? If all three, don't plan around defection; work
+other pillars. Otherwise, watch
 for signs of loyalty shifting (refusals, slow enforcement, retired officers speaking
 out, families of serving officers at actions), and choose tactics that make defection
 easier, never harder: no violence, no humiliation, appeals to them as neighbours.

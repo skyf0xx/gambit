@@ -49,8 +49,8 @@ Three groups, and the message is for the middle one:
 - **The base**: already agrees. Needs energy and something to do, not persuading.
 - **The persuadable middle**: not yet with the campaign, not against it. Often most
   people. They decide whether the target can ignore the campaign.
-- **The opposition**: won't move. Don't write for them, and don't argue with their
-  words: repeating a frame to deny it spreads it.
+- **The opposition**: won't move. Don't write for them, and don't argue on their
+  terms.
 
 Name the persuadable middle concretely: who they are, what they already value, where
 they get their news, whom they trust. A message the base loves is often the one that
@@ -78,12 +78,14 @@ ACTION: [what you can do today]
 Then the rules that keep it working:
 
 - Say what the campaign is for, not only what it's against.
-- Never repeat the opponent's frame, even to deny it. "We're not violent" makes people
-  think of violence. Say what the campaign is: "nurses, farmers and pensioners".
+- Don't just deny: "We're not violent" leaves the word behind. Say what the campaign
+  is: "nurses, farmers and pensioners". When a false claim is spreading, correct it:
+  the fact first, their claim once, why it's false, the fact again.
 - Make "us" wide and the cause narrow: the people affected are many and ordinary; the
   choice was made by a few, by name. A villain that's a whole group pushes the middle
   away.
-- One person's story beats a statistic. Use the number only to show it's not one person.
+- Lead with one person's story, tied to the decision that hurt them and who made it;
+  a story alone reads as bad luck. Use the number to show it's not one person.
 - Use the words the middle uses, not the movement's internal language.
 - Hope moves people to act; doom alone makes them give up. Name the threat, then the
   way out.
@@ -129,8 +131,8 @@ as a decided decision, replacing an earlier frame in place:
 }
 ```
 
-Call `write_section` on `experiments`, keeping every existing entry, with a test among
-persuadable people, never among supporters:
+Call `write_section` on `experiments`, keeping every existing entry, with a test on people
+like the ones the message must reach, counted by what they do:
 
 ```json
 {
