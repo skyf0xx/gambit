@@ -12,5 +12,7 @@
   "getGoal": "leu o objetivo",
   "methods": "catálogo de métodos",
   "techniques": "biblioteca de técnicas",
-  "routeUpdates": "atualizações encaminhadas"
+  "routeUpdates": "atualizações encaminhadas",
+  "noteIdeas": "ideias anotadas",
+  "coldRead": "leitores novos"
 }

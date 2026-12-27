@@ -125,5 +125,12 @@
   "picker.send.methods": "Avvia",
   "picker.send.techniques": "Inizia",
   "picker.sendMethods": "Applica questi metodi: {list}",
-  "picker.sendTechniques": "Facciamo brainstorming con: {list}"
+  "picker.sendTechniques": "Facciamo brainstorming con: {list}",
+  "picker.browseIdeas": "Vedi tutte le idee",
+  "picker.title.ideas": "Le idee finora",
+  "picker.intro.ideas": "Scegli fino a {max} idee da tenere.",
+  "picker.by.user": "Tua",
+  "picker.by.coach": "Di Gambit",
+  "picker.send.ideas": "Tieni queste",
+  "picker.sendIdeas": "Tengo queste idee: {list}"
 }

@@ -125,5 +125,12 @@
   "picker.send.methods": "Run these",
   "picker.send.techniques": "Start",
   "picker.sendMethods": "Run these methods: {list}",
-  "picker.sendTechniques": "Let's brainstorm with: {list}"
+  "picker.sendTechniques": "Let's brainstorm with: {list}",
+  "picker.browseIdeas": "See all ideas",
+  "picker.title.ideas": "Ideas so far",
+  "picker.intro.ideas": "Pick up to {max} to keep.",
+  "picker.by.user": "Yours",
+  "picker.by.coach": "Gambit's",
+  "picker.send.ideas": "Keep these",
+  "picker.sendIdeas": "I'd keep these ideas: {list}"
 }

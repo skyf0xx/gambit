@@ -12,5 +12,7 @@
   "getGoal": "read goal",
   "methods": "method catalog",
   "techniques": "technique library",
-  "routeUpdates": "routed updates"
+  "routeUpdates": "routed updates",
+  "noteIdeas": "noted ideas",
+  "coldRead": "fresh readers"
 }

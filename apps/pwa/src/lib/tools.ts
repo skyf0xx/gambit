@@ -6,6 +6,7 @@ import { db } from './db';
 import { today } from './dates';
 import { getSkillStore, skillText, skillFile, skillFlows, skillShapes, flowOf, elicitationMethods, DIRECTIONS, type Direction, brainstormTechniques, GOOD_FOR, type GoodFor, packs } from './skills';
 import { PICKERS } from './picker';
+import { noteIdeas, STANCES, PICKS_MAX, type IdeaLog } from './ideas';
 import { t } from './i18n';
 
 export interface ToolContext {
@@ -14,6 +15,8 @@ export interface ToolContext {
    * update cleared, and the routing set this turn. The tools update it in
    * place; the agent persists it when the turn ends. */
   session: FlowSession;
+  /** The chat's brainstorm record, kept across turns the same way. */
+  brainstorm: { log?: IdeaLog };
   onSkillLoaded: (name: string) => void;
 }
 
@@ -59,7 +62,7 @@ export const replySchema = z.object({
   bottomLine: z.string().min(1).max(120).describe('What you need from the user now, or your one recommended next move. One sentence, with no label in front (the page adds one).'),
   kind: z.enum(REPLY_KINDS).describe('question: you need a fact only they have. decision: they must make a call. confirm: you want a yes before writing. fyi: nothing needed, here is the next move.'),
   options: z.array(z.string().min(1).max(40)).max(5).optional().describe('Up to 5 short answers the user can tap instead of typing, recommended one first. Omit for an open question.'),
-  picker: z.enum(PICKERS).optional().describe('Only while elicit (methods) or brainstorm (techniques) shows its menu: adds a "See all strategies" link that opens the whole catalog, so the user can tick their own. Their picks arrive as their next message.'),
+  picker: z.enum(PICKERS).optional().describe('Only while elicit (methods) or brainstorm (techniques, ideas) is active. methods and techniques add a "See all strategies" link to the whole catalog; ideas adds a link to every idea noted so far. The user ticks some, and their picks arrive as their next message.'),
 }).refine((r) => replyWords(r) <= REPLY_MAX_WORDS, { message: `The reply runs past ${REPLY_MAX_WORDS} words in all. Cut it: one point, one ask.` });
 export type Reply = z.infer<typeof replySchema>;
 
@@ -225,6 +228,27 @@ export function makeTools(ctx: ToolContext) {
       }),
       execute: async (args) => brainstormTechniques(args),
     }),
+    note_ideas: tool({
+      description: 'Only while brainstorm is active: keep the session\'s record, which outlasts the chat. Note every idea the turn it comes up. The numbered list so far is in the state block. Pass only what changed.',
+      inputSchema: z.object({
+        question: z.string().max(160).optional().describe('The question being worked on. Needed to start.'),
+        restart: z.boolean().optional().describe('true starts a new list for a different question and drops the old one.'),
+        stance: z.enum(STANCES).optional(),
+        technique: z.string().max(60).optional().describe('The technique now running, as the library names it. Ideas in this call are filed under it.'),
+        ideas: z.array(z.object({
+          text: z.string().min(1).max(160).describe('One idea in one short line, in the words it was said in.'),
+          by: z.enum(['user', 'coach']).describe('user: theirs. coach: yours.'),
+        })).max(40).optional().describe('New ideas only.'),
+        picks: z.array(z.object({ n: z.number().int().describe('The idea\'s number on the list.'), why: z.string().max(160).optional() })).max(PICKS_MAX).optional().describe('The short list, replacing any earlier one.'),
+      }),
+      execute: async (note) => {
+        if (ctx.session.active !== 'brainstorm') return { ok: false, error: 'note_ideas works only while brainstorm is active' };
+        const r = noteIdeas(ctx.brainstorm.log, note);
+        if (!r.ok) return r;
+        ctx.brainstorm.log = r.log;
+        return { ok: true, count: r.log.ideas.length, ...(r.repeats ? { repeatsSkipped: r.repeats } : {}) };
+      },
+    }),
   };
 }
 
@@ -243,6 +267,8 @@ export function toolLabel(name: string, input: unknown): string {
     case 'get_goal': return t('tools.getGoal');
     case 'elicitation_methods': return t('tools.methods');
     case 'brainstorm_techniques': return t('tools.techniques');
+    case 'note_ideas': return t('tools.noteIdeas');
+    case 'cold_read': return t('tools.coldRead');
     case 'route_updates': return t('tools.routeUpdates');
     default: return name;
   }

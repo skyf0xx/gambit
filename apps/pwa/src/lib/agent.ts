@@ -13,6 +13,8 @@ import { changedKeys, changedLines } from './changes';
 import { session } from './session';
 import { pendingEditsText, type PageEdit } from './edits';
 import { track } from './analytics';
+import { ideasText, type IdeaLog } from './ideas';
+import { coldReadTool } from './coldread';
 import { t } from './i18n';
 
 export type AgentEvent =
@@ -169,6 +171,7 @@ export async function runTurn(opts: {
   // each routed skill is cleared to write in the turn it loads: this one only.
   const confirmed = chat.routed;
   const flow: FlowSession = { active: chat.activeSkill, caller: chat.callerSkill, fresh: [], cleared: confirmed?.map((r) => r.skill) };
+  const brainstorm: { log?: IdeaLog } = { log: chat.brainstorm };
   const block = (title: string, name?: string) => {
     const s = name ? skillText(store, name) : null;
     return s ? `# ${title}: ${name}\n${s.text}` : '';
@@ -184,6 +187,7 @@ export async function runTurn(opts: {
     `# Current goal state (id ${goalId}, today ${day})`,
     await goalStateJson(goalId),
     flowText(store, flow, before, day, confirmed),
+    ideasText(brainstorm.log, flow.active === 'brainstorm'),
     pendingEditsText(sentEdits),
     webSearch ? 'Web search tool: available.' : 'Web search tool: not available; label unverified claims as such.',
     trimmed ? 'Earlier conversation was trimmed; the goal state above is the durable record.' : '',
@@ -198,9 +202,16 @@ export async function runTurn(opts: {
   ];
   const userMsg: ModelMessage = { role: 'user', content: text };
   let skillLoads = 0;
+  // Tokens spent outside the turn's own stream: elicit's fresh readers.
+  const side = { input: 0, cached: 0, output: 0 };
 
   const tools = {
-    ...makeTools({ goalId, session: flow, onSkillLoaded: () => { skillLoads++; } }),
+    ...makeTools({ goalId, session: flow, brainstorm, onSkillLoaded: () => { skillLoads++; } }),
+    cold_read: coldReadTool(model, {
+      active: () => flow.active,
+      signal,
+      onUsage: (u) => { side.input += u.inputTokens ?? 0; side.cached += u.inputTokenDetails?.cacheReadTokens ?? 0; side.output += u.outputTokens ?? 0; },
+    }),
     ...(webSearch ? { web_search: prov.kind === 'google' ? googleWebSearchTool(model, signal) : anthropic.tools.webSearch_20250305({ maxUses: 3 }) } : {}),
   };
 
@@ -294,6 +305,7 @@ export async function runTurn(opts: {
   fresh.model = keepLastTurns([...chat.model, userMsg, ...newMessages]);
   fresh.activeSkill = flow.active;
   fresh.callerSkill = flow.caller;
+  fresh.brainstorm = brainstorm.log;
   // A turn that failed leaves the routing for the retry to answer.
   if (!error) fresh.routed = flow.routed;
   // The edits this turn carried are told; any made while it ran wait for the next.
@@ -327,6 +339,7 @@ export async function runTurn(opts: {
     }
   }
 
+  usage = { input: usage.input + side.input, cached: usage.cached + side.cached, output: usage.output + side.output };
   if (usage.input || usage.output || usage.cached) {
     await db.usage.add({
       ts: Date.now(), goalId, model: prov.model, ...usage, skillLoads,

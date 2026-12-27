@@ -2,6 +2,7 @@ import Dexie, { type Table } from 'dexie';
 import type { ModelMessage } from 'ai';
 import type { Reply } from './tools';
 import type { PageEdit } from './edits';
+import type { IdeaLog } from './ideas';
 import type { RoutedUpdate } from '@gambit/core';
 
 export interface GoalRecord {
@@ -45,6 +46,8 @@ export interface ChatRecord {
    * The next turn clears each routed skill to write in the turn it loads,
    * then replaces this with its own routing, if any. */
   routed?: RoutedUpdate[];
+  /** The latest brainstorm's ideas and picks (lib/ideas.ts). */
+  brainstorm?: IdeaLog;
   /** Older turns have been dropped from this chat (agent.ts's CHAT_TURNS),
    * so the conversation says so above its first message. */
   trimmed?: boolean;

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { Reply } from '../lib/tools';
+import type { IdeaLog } from '../lib/ideas';
 import { Md } from './Md';
 import { TextAction } from './ui';
 import { MethodPicker } from './MethodPicker';
@@ -11,11 +12,12 @@ import { t } from '../lib/i18n';
 
 /** `onPick` is set only on the latest reply, so old options can't be tapped.
  * A reply with a `picker` adds "See all strategies", which opens the whole catalog
- * behind that menu and sends the user's ticks the same way a tap does. */
-export function ReplyView({ reply, onPick }: { reply: Reply; onPick?: (option: string) => void }) {
+ * behind that menu and sends the user's ticks the same way a tap does; with
+ * `ideas` it opens the brainstorm's own list, once there is one. */
+export function ReplyView({ reply, ideas, onPick }: { reply: Reply; ideas?: IdeaLog; onPick?: (option: string) => void }) {
   const [browsing, setBrowsing] = useState(false);
   const options = reply.options ?? [];
-  const browse = onPick && reply.picker;
+  const browse = onPick && reply.picker && (reply.picker !== 'ideas' || !!ideas?.ideas.length);
   return (
     <div className="space-y-4">
       <p className="text-[17px] leading-[27px] text-ink">{reply.say}</p>
@@ -32,11 +34,11 @@ export function ReplyView({ reply, onPick }: { reply: Reply; onPick?: (option: s
         {/* Its own line, a size down: a way into the whole catalog, not one more answer. */}
         {browse && (
           <TextAction className="text-[15px]! text-graphite! underline decoration-graphite/40 hover:text-ink! hover:decoration-ink/60" onClick={() => setBrowsing(true)}>
-            {t('chat.picker.browse')}
+            {t(reply.picker === 'ideas' ? 'chat.picker.browseIdeas' : 'chat.picker.browse')}
           </TextAction>
         )}
       </div>
-      {browsing && browse && <MethodPicker kind={reply.picker!} onSend={onPick} onClose={() => setBrowsing(false)} />}
+      {browsing && browse && <MethodPicker kind={reply.picker!} ideas={ideas} onSend={onPick} onClose={() => setBrowsing(false)} />}
     </div>
   );
 }

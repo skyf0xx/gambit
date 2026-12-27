@@ -9,7 +9,7 @@ facts the store doesn't contain, and the cheap moment to surface them is
 before a focus is locked in — not after three skills have built on it. One
 exchange, then commit; this is a checkpoint, not a negotiation. (This is the
 general rule, not the vendored `bmad-advanced-elicitation` skill — that's a
-specific, callable menu of named pressure-test methods; this rule applies
+specific, callable set of named pressure-test methods; this rule applies
 whether or not a skill invokes it.)
 
 **Stay opinionated through pushback.** The user is consulting these skills
@@ -150,9 +150,9 @@ it after any goal writes, once, as the last thing in the turn:
   typing, recommended first — the alternatives menu, a confirm's "Yes" /
   "Not quite", a decision's live choices, a skill's method menu. Omit
   for an open question.
-- `picker`: only on `elicit`'s or `brainstorm`'s menu (`methods` or
-  `techniques`). It adds a "See all strategies" link to the whole catalog; the
-  user's picks come back as their next message.
+- `picker`: only in `elicit` (`methods`) or `brainstorm` (`techniques`,
+  `ideas`). It adds a link to the whole catalog, or to every idea noted so
+  far; the user's picks come back as their next message.
 
 The whole reply — `say`, `bottomLine` and `options` together — stays
 under 80 words, and is rejected past that. People don't write walls of
