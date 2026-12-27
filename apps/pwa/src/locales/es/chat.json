@@ -128,5 +128,12 @@
   "picker.send.methods": "Aplicar",
   "picker.send.techniques": "Empezar",
   "picker.sendMethods": "Aplica estos métodos: {list}",
-  "picker.sendTechniques": "Hagamos una lluvia de ideas con: {list}"
+  "picker.sendTechniques": "Hagamos una lluvia de ideas con: {list}",
+  "picker.browseIdeas": "Ver todas las ideas",
+  "picker.title.ideas": "Las ideas hasta ahora",
+  "picker.intro.ideas": "Elige hasta {max} ideas para conservar.",
+  "picker.by.user": "Tuya",
+  "picker.by.coach": "De Gambit",
+  "picker.send.ideas": "Conservar",
+  "picker.sendIdeas": "Me quedo con estas ideas: {list}"
 }

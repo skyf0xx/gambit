@@ -44,4 +44,16 @@ describe('method picker', () => {
     expect(tq).toContain('Backcasting');
     expect(tq).toContain('Brain Writing Round Robin');
   });
+
+  it('opens a brainstorm\'s own ideas, once there are any', () => {
+    const log = { question: 'q', stance: 'coach' as const, techniques: ['Backcasting'], picks: [], ideas: [{ text: 'Free first night', by: 'user' as const, technique: 'Backcasting' }, { text: 'Lock the doors', by: 'coach' as const }] };
+    const r = { ...reply, picker: 'ideas' as const };
+    expect(renderToStaticMarkup(<ReplyView reply={r} ideas={log} onPick={() => {}} />)).toContain('See all ideas');
+    expect(renderToStaticMarkup(<ReplyView reply={r} onPick={() => {}} />)).not.toContain('See all');
+    const sheet = renderToStaticMarkup(<MethodPicker kind="ideas" ideas={log} onSend={() => {}} onClose={() => {}} />);
+    expect(sheet).toContain('Free first night');
+    expect(sheet).toContain('Backcasting');
+    expect(sheet).toContain('0 of 3 picked');
+    expect(pickMessage('ideas', ['Free first night'])).toBe('I\'d keep these ideas: “Free first night”');
+  });
 });

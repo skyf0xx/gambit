@@ -203,9 +203,12 @@ folder; the contract test is the bar it has to meet.
 step; `elicit` is the pressure-test-before-committing checkpoint other
 skills call; `brainstorm` is the divergent checkpoint that widens the field
 of ideas and narrows it to a short list (`options` calls it when it can't
-find two distinct courses). Both checkpoints write nothing. Their catalogs
+find two distinct courses). Both checkpoints write nothing to the goal, and
+both start working in their first reply: `elicit` runs one challenge and
+proposes one revision (or says what the work survived), `brainstorm` asks
+its first creative question. Neither opens with a menu. Their catalogs
 are vendored from [BMAD-METHOD](https://github.com/bmad-code-org/BMAD-METHOD)
-v7.1.0 — attribution, pinned version and license in `apps/pwa/vendor/BMAD/`:
+v7.3.0 — attribution, pinned version and license in `apps/pwa/vendor/BMAD/`:
 
 - `methods.csv`, served by the `elicitation_methods` tool: each method has
   a `direction` (`wrong`, `missing`, `premise`, `simplify`, `future`,
@@ -231,6 +234,22 @@ how the session runs is asked in chat), and the
 picks go to the chat as the user's own message, which the skill runs. The
 catalogs themselves stay in English on every locale; the page around them
 is translated.
+
+A brainstorm's ideas live on the chat record (`brainstorm`,
+`apps/pwa/src/lib/ideas.ts`), because the chat drops old turns and a long
+session would lose its early ideas. The `note_ideas` tool, accepted only
+while `brainstorm` is active, keeps the question, the stance, the techniques
+run, up to 80 ideas marked as the user's or the advisor's, and up to 3
+picks. The state block lists them all while the skill runs, and sums them up
+in one line afterwards so it can be reopened. `picker: ideas` opens the same
+list for the user to tick. The next brainstorm on a different question
+replaces it, and clearing the chat drops it.
+
+For a full review, `elicit` calls `cold_read` (`src/lib/coldread.ts`): up to
+3 readers, one per method, each a separate call on the user's key and model
+that sees only the draft, its purpose and what is settled, never the chat.
+It runs only while `elicit` is active and once a turn, and its tokens count
+in the turn's usage.
 
 The set draws on several domains deliberately, and the divisions matter
 when extending it. Operational planning doctrine supplies `strategy`,

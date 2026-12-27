@@ -65,5 +65,5 @@ npm run dev
 MIT licensed: see `LICENSE`.
 
 Gambit's elicitation methods and brainstorming techniques are vendored from
-[BMAD-METHOD](https://github.com/bmad-code-org/BMAD-METHOD) v7.1.0 (MIT); see
+[BMAD-METHOD](https://github.com/bmad-code-org/BMAD-METHOD) v7.3.0 (MIT); see
 `apps/pwa/vendor/BMAD/ATTRIBUTION.md`.

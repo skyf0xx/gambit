@@ -3,10 +3,11 @@ import { Leaf, InkButton, TextAction, PencilWord } from './ui';
 import { HandBox } from './paper/HandBox';
 import { t } from '../lib/i18n';
 import { track } from '../lib/analytics';
+import type { IdeaLog } from '../lib/ideas';
 import { PICK_MAX, categoryLabel, pickerGroups, pickMessage, type PickerItem, type PickerKind } from '../lib/picker';
 
 // The whole catalog behind elicit's and brainstorm's menus, on a slip laid
-// over the page: one list to scroll, tick a few, send. The ticks go to the
+// over the page (or a brainstorm's own ideas): one list to scroll, tick a few, send. The ticks go to the
 // chat as the user's own message (lib/picker.ts), and the skill runs them.
 
 function Row({ item, on, full, onToggle }: { item: PickerItem; on: boolean; full: boolean; onToggle: () => void }) {
@@ -25,7 +26,7 @@ function Row({ item, on, full, onToggle }: { item: PickerItem; on: boolean; full
   );
 }
 
-export function MethodPicker({ kind, onSend, onClose }: { kind: PickerKind; onSend: (text: string) => void; onClose: () => void }) {
+export function MethodPicker({ kind, ideas, onSend, onClose }: { kind: PickerKind; ideas?: IdeaLog; onSend: (text: string) => void; onClose: () => void }) {
   const max = PICK_MAX[kind];
   const [picked, setPicked] = useState<PickerItem[]>([]);
   const full = picked.length >= max;
@@ -45,11 +46,13 @@ export function MethodPicker({ kind, onSend, onClose }: { kind: PickerKind; onSe
         <p className="text-[14px] leading-5 text-graphite">{t(`chat.picker.intro.${kind}`, { max })}</p>
 
         <div className="space-y-5">
-          {pickerGroups(kind).map(([g, items], i) => (
+          {pickerGroups(kind, ideas).map(([g, items], i) => (
             <section key={g} className="anim-rise" style={{ animationDelay: `${Math.min(i, 6) * 40}ms`, animationFillMode: 'backwards' }}>
-              <h3 className="hand mb-1 text-[18px] text-graphite">
-                {kind === 'methods' ? t(`chat.picker.direction.${g}`) : categoryLabel(g)}
-              </h3>
+              {g && (
+                <h3 className="hand mb-1 text-[18px] text-graphite">
+                  {kind === 'methods' ? t(`chat.picker.direction.${g}`) : categoryLabel(g)}
+                </h3>
+              )}
               <ul className="divide-y divide-rule">
                 {items.map((x) => (
                   <Row key={x.name} item={x} on={picked.includes(x)} full={full} onToggle={() => toggle(x)} />

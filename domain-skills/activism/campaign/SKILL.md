@@ -67,7 +67,7 @@ Every row and every cell meets these tests (doctrine.md has each in full):
 
 For each vulnerable requirement, list every dilemma that could hit it, not just the
 first: a record, a court, a boycott, a refusal, a rule that binds a supplier. Fewer
-than three for a requirement: run `brainstorm` on it. Score each (matrix.md has the
+than three for a requirement: run `brainstorm` on it (`for_me`). Score each (matrix.md has the
 scale): leverage, cells that cost, who pays, reach, interlocks, cost to run, and a
 sleeper's rung.
 

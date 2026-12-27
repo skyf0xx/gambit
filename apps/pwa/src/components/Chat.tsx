@@ -553,7 +553,7 @@ export function Chat({ goalId, stub, variant, open, onCollapse, onExpand }: Chat
               <GambitAvatar />
               <div className="min-w-0 flex-1 space-y-2 pt-0.5">
                 {m.reply ? (
-                  <ReplyView reply={m.reply} onPick={m.id === lastAssistantId && !busy ? (o) => void send(o) : undefined} />
+                  <ReplyView reply={m.reply} ideas={chat?.brainstorm} onPick={m.id === lastAssistantId && !busy ? (o) => void send(o) : undefined} />
                 ) : (
                   // No reply call (a model that skipped it): the text is the answer.
                   m.text && <Md text={m.text} />

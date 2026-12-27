@@ -88,6 +88,21 @@ source in the answer. Without one, say so: anything you offer from memory is
 unverified and you label it that way. An unverified answer stays `open`; only a
 checked one is `answered`.
 
+Before you call it checked:
+
+- **Go to whoever sets the fact.** The regulator's text for a rule, the seller's own
+  page for a price, the filing for a figure. A roundup or a news story is a lead to
+  that page, not the answer.
+- **Mind its age.** A price, a rule or an office holder from last year may have
+  changed. Put the date of the source in the answer.
+- **When a big move rests on it, find a second source with its own data.** Ten
+  articles repeating one report are one source.
+- **Then search once for the opposite.** Look for the case where the answer is wrong:
+  an exception, a refusal, a repeal. If that search finds nothing, say what you looked
+  for.
+- **When good sources disagree, give both.** Never split the difference. The question
+  stays `open`, and `via` becomes whoever can settle it.
+
 ### 5. Confirm Before Writing
 
 Show the list as one `confirm` reply. Ask what is missing and what the user already

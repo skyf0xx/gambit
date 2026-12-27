@@ -1,6 +1,6 @@
 ---
 name: sitrep
-description: Use when the user brings several updates at once — "quick catch-up", a list of things that happened, news touching the plan, people, time and money together. Sorts each update to the skill that writes it, shows the routing for a yes, then works through each one in the next turn. Writes only the log itself.
+description: Use when the user brings several updates at once — "quick catch-up", a list of things that happened, pasted meeting notes or an email thread, news touching the plan, people, time and money together. Sorts each update to the skill that writes it, shows the routing for a yes, then works through each one in the next turn. Writes only the log itself.
 display: plain-card
 writes: log
 requires: goal
@@ -38,6 +38,17 @@ Read the goal and the user's message. Break the message into discrete facts, one
 change each. "Sam dropped out and I'm short on cash" is two facts.
 
 Drop anything that changes nothing: venting, a repeat of what the goal already says.
+
+**Pasted notes, a thread or a transcript** get read to the end before you split them:
+
+- Decisions and promised actions first, each with its owner and date as written. The
+  discussion around them is rarely an update.
+- The last word wins. "Friday" corrected to "Tuesday" further down is Tuesday.
+- An offer, an idea or "we should" is not a decision. If the notes leave it open, so
+  do you.
+- Work out "next Monday" from the date of the notes, not from today. No date on them:
+  ask.
+- More than six updates: route the six that move the plan most, and say what waits.
 
 ### 2. Pick the Owner for Each Fact
 

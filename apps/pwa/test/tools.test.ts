@@ -20,7 +20,7 @@ describe('flow gates on the tools', () => {
     goal = defined;
     applied.length = 0;
     session = { fresh: [] };
-    tools = makeTools({ goalId: 'g', session, onSkillLoaded: () => {} });
+    tools = makeTools({ goalId: 'g', session, brainstorm: {}, onSkillLoaded: () => {} });
   });
 
   it('refuses a goal-requiring skill on a stub', async () => {
@@ -58,7 +58,7 @@ describe('flow gates on the tools', () => {
 
     // The next turn: the user said yes.
     session = { fresh: [], cleared: ['capacity'] };
-    tools = makeTools({ goalId: 'g', session, onSkillLoaded: () => {} });
+    tools = makeTools({ goalId: 'g', session, brainstorm: {}, onSkillLoaded: () => {} });
     await run(tools.load_skill, { name: 'capacity' });
     const capacity = { availableHrsPerWeek: 3, runway: '3 months', lastReviewed: '2026-10-03' };
     expect(await run(tools.write_section, { key: 'capacity', value: capacity })).toMatchObject({ ok: true });
@@ -73,5 +73,15 @@ describe('flow gates on the tools', () => {
     expect(await run(tools.finish_skill, {})).toEqual({ ok: true, finished: 'plan' });
     expect(session.active).toBeUndefined();
     expect(await run(tools.finish_skill, {})).toMatchObject({ ok: false });
+  });
+
+  it('notes ideas only while brainstorm runs, on the record it was given', async () => {
+    const brainstorm: Parameters<typeof makeTools>[0]['brainstorm'] = {};
+    tools = makeTools({ goalId: 'g', session, brainstorm, onSkillLoaded: () => {} });
+    const note = { question: 'How?', ideas: [{ text: 'a', by: 'user' }] };
+    expect(await run(tools.note_ideas, note)).toMatchObject({ ok: false });
+    await run(tools.load_skill, { name: 'brainstorm' });
+    expect(await run(tools.note_ideas, note)).toEqual({ ok: true, count: 1 });
+    expect(brainstorm.log?.ideas).toHaveLength(1);
   });
 });
